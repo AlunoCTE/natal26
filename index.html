@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<title>Boas Festas</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root { --noite: #0e1b3d; --ouro: #f2c14e; --neve: #fdf8ee; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--noite); color: var(--neve);
+    font-family: "Fraunces", Georgia, serif; }
+  #cam { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+  body.com-camara #cam { display: block; }
+  body:not(.com-camara) #fundo { position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 50% 100%, #24407a 0%, var(--noite) 70%); }
+  #gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  #inicio { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 24px; gap: 20px;
+    background: radial-gradient(ellipse at 50% 30%, #1f3a72 0%, var(--noite) 75%); transition: opacity .6s; }
+  #inicio.fora { opacity: 0; pointer-events: none; }
+  #inicio h1 { font-size: clamp(2rem, 8vw, 3.2rem); margin: 0; font-weight: 700; color: var(--ouro); line-height: 1.1; }
+  #inicio p { margin: 0; max-width: 28ch; font-size: 1.1rem; line-height: 1.5; }
+  button { font: inherit; cursor: pointer; }
+  #abrir { background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 16px 34px;
+    font-size: 1.15rem; font-weight: 700; }
+  #abrir:focus-visible, #som:focus-visible { outline: 3px solid var(--neve); outline-offset: 3px; }
+  #aviso { font-size: .85rem; opacity: .75; max-width: 32ch; }
+  #titulo { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 28px); left: 0; right: 0; z-index: 5;
+    text-align: center; font-size: clamp(1.8rem, 7vw, 3rem); font-weight: 700; color: var(--ouro);
+    text-shadow: 0 2px 14px rgba(0,0,0,.7); opacity: 0; transition: opacity 1.5s; padding: 0 16px; }
+  #msg { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); z-index: 5;
+    margin: 0 auto; max-width: 34rem; padding: 18px 20px; border-radius: 14px; text-align: center;
+    background: rgba(14, 27, 61, .78); font-size: 1.05rem; line-height: 1.55; font-style: italic;
+    opacity: 0; transform: translateY(12px); transition: opacity 1.2s, transform 1.2s; }
+  .logo-msg { display: block; height: 64px; width: auto; margin: 14px auto 0; }
+  #logo-ini { width: min(46vw, 190px); height: auto; filter: drop-shadow(0 4px 18px rgba(0,0,0,.45)); }
+  #msg small { display: block; margin-top: 10px; font-style: normal; color: var(--ouro); font-weight: 700; }
+  .ver { opacity: 1 !important; transform: none !important; }
+  #som { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; z-index: 6; width: 44px; height: 44px;
+    border-radius: 50%; border: 0; background: rgba(14, 27, 61, .7); color: var(--neve); font-size: 1.2rem; display: none; }
+</style>
+</head>
+<body>
+<video id="cam" playsinline muted autoplay></video>
+<div id="fundo"></div>
+<canvas id="gl"></canvas>
+<h2 id="titulo"></h2>
+<p id="msg"></p>
+<button id="som" aria-label="Ligar ou desligar o som">&#128266;</button>
+
+<div id="inicio">
+  <img id="logo-ini" alt="Logotipo do Clube CTE de Informática">
+  <h1 id="ini-titulo"></h1>
+  <p>Tem um cartão de Natal à sua espera.</p>
+  <button id="abrir">Abrir o cartão</button>
+  <span id="aviso">Vai ser pedido o acesso à câmara. Se preferir, pode recusar: o cartão abre na mesma.</span>
+</div>
+
+<audio id="voz" src="audio/mensagem.mp3" preload="auto"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ===== PERSONALIZAR AQUI ===== */
+const CONFIG = {
+  titulo: "Boas Festas!",
+  mensagem: "Os alunos do Clube CTE de Informática desejam um Natal cheio de Paz e um Ano Novo com Grandes Projetos.",
+  logotipo: "img/logo.png",
+  volumeMusica: 0.35,
+  volumeMusicaComVoz: 0.12,
+  segundosSemVoz: 8,
+  musicaFicheiro: ""   // vazio = música gerada no código ("Noite Feliz"). Ou ex.: "audio/musica.mp3"
+};
+/* ============================= */
+
+const $ = id => document.getElementById(id);
+$("ini-titulo").textContent = CONFIG.titulo;
+$("titulo").textContent = CONFIG.titulo;
+$("msg").innerHTML = CONFIG.mensagem + '<img class="logo-msg" src="' + CONFIG.logotipo + '" alt="Logotipo do Clube CTE de Informática">';
+$("logo-ini").src = CONFIG.logotipo;
+
+/* ================= MÚSICA (sintetizada) =================
+   Melodia "Noite Feliz" (Franz Gruber, 1818): domínio público, sem direitos.
+   Som de caixa de música + acordes suaves + reverberação. */
+const Musica = {
+  ctx: null, master: null, bus: null, el: null, vol: 0.35, mudo: false,
+  MELODIA: "G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 " +
+           "A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 " +
+           "G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 " +
+           "G4:1.5 F4:.5 D4:1 C4:3",
+  BARRAS: "C C C C G G C C F F C C F F C C G G C C C G C".split(" "),
+  ACORDES: { C: ["C3", "G3", "E4"], G: ["G2", "D3", "B3"], F: ["F2", "C3", "A3"] },
+  BPM: 64,
+  freq(n) {
+    const s = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]], o = +n[1];
+    return 440 * Math.pow(2, (12 * (o + 1) + s - 69) / 12);
+  },
+  iniciar() {
+    if (CONFIG.musicaFicheiro) {
+      this.el = new Audio(CONFIG.musicaFicheiro); this.el.loop = true;
+      this.el.volume = this.vol; this.el.play().catch(() => {}); return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    const c = this.ctx = new AC();
+    this.master = c.createGain(); this.master.gain.value = this.mudo ? 0 : this.vol;
+    this.master.connect(c.destination);
+    // reverberação: ruído com decaimento
+    const len = c.sampleRate * 2.8, ir = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
+    }
+    const conv = c.createConvolver(); conv.buffer = ir;
+    const molhado = c.createGain(); molhado.gain.value = 0.45;
+    this.bus = c.createGain();
+    this.bus.connect(this.master); this.bus.connect(conv); conv.connect(molhado); molhado.connect(this.master);
+    this.agendar(c.currentTime + 0.3);
+  },
+  nota(f, t, dur) {   // timbre de caixa de música
+    const c = this.ctx, g = c.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.22, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + Math.min(dur * 1.8, 2.6));
+    g.connect(this.bus);
+    [[f, "sine", 1], [f * 2, "triangle", 0.25], [f * 4, "sine", 0.06]].forEach(([fr, tp, v]) => {
+      const o = c.createOscillator(), og = c.createGain();
+      o.type = tp; o.frequency.value = fr; og.gain.value = v;
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + 3);
+    });
+  },
+  pad(notas, t, dur) {   // acorde macio de fundo
+    const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.value = 700;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.05, t + 0.7);
+    g.gain.linearRampToValueAtTime(0, t + dur + 0.6);
+    lp.connect(g); g.connect(this.bus);
+    notas.forEach(n => {
+      const o = c.createOscillator(); o.type = "triangle"; o.frequency.value = this.freq(n);
+      o.connect(lp); o.start(t); o.stop(t + dur + 0.7);
+    });
+  },
+  agendar(t0) {
+    const beat = 60 / this.BPM; let t = t0;
+    this.MELODIA.split(" ").forEach(s => {
+      const [n, d] = s.split(":"), dur = parseFloat(d) * beat;
+      this.nota(this.freq(n), t, dur); t += dur;
+    });
+    this.BARRAS.forEach((ac, i) => this.pad(this.ACORDES[ac], t0 + i * 3 * beat, 3 * beat));
+    const total = t - t0 + 2 * beat;   // pausa curta antes de repetir
+    const espera = (t0 + total - this.ctx.currentTime - 1.5) * 1000;
+    setTimeout(() => this.agendar(t0 + total), Math.max(espera, 0));
+  },
+  volume(v) {
+    this.vol = v;
+    if (this.el) this.el.volume = this.mudo ? 0 : v;
+    if (this.master) this.master.gain.setTargetAtTime(this.mudo ? 0 : v, this.ctx.currentTime, 0.4);
+  },
+  silenciar(m) { this.mudo = m; this.volume(this.vol); }
+};
+
+/* ================= CENA 3D ================= */
+const canvas = $("gl");
+const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 50);
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const sol = new THREE.DirectionalLight(0xfff0d0, 0.9); sol.position.set(2, 3, 3); scene.add(sol);
+
+const arvore = new THREE.Group();
+arvore.scale.setScalar(0.72);
+arvore.position.set(0, -1.9, -5.5);
+scene.add(arvore);
+
+// Cada nível: cone com pontas irregulares e ramos a cair
+function nivel(R, H, queda, seg) {
+  const pos = [0, H, 0], col = [0.42, 0.7, 0.38], idx = [];
+  for (let i = 0; i < seg; i++) {           // anel interior
+    const a = i / seg * Math.PI * 2, r = R * 0.5 * (0.9 + Math.random() * 0.2);
+    pos.push(Math.cos(a) * r, H * 0.45, Math.sin(a) * r); col.push(0.1, 0.32, 0.17);
+  }
+  for (let i = 0; i < seg; i++) {           // pontas: longas e curtas alternadas
+    const a = i / seg * Math.PI * 2, longa = i % 2, r = R * (longa ? 1 : 0.6) * (0.88 + Math.random() * 0.24);
+    pos.push(Math.cos(a) * r, -queda * (longa ? 1 : 0.3) + (Math.random() - 0.5) * 0.12, Math.sin(a) * r);
+    longa ? col.push(0.2, 0.5, 0.26) : col.push(0.09, 0.28, 0.15);
+  }
+  for (let i = 0; i < seg; i++) {
+    const j = (i + 1) % seg, a = 1 + i, a2 = 1 + j, b = 1 + seg + i, b2 = 1 + seg + j;
+    idx.push(0, a, a2, a, b, a2, a2, b, b2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
+}
+
+const NIVEIS = 9, PASSO = 0.38, ALT = 1.1, Y0 = 0.35, RMAX = 1.7, RMIN = 0.4;
+const topoY = Y0 + (NIVEIS - 1) * PASSO + ALT;
+const raioEm = y => (RMAX * (1 - (y - Y0) / (topoY - Y0)) + 0.1) * 0.9;
+const niveis = [];
+for (let i = 0; i < NIVEIS; i++) {
+  const R = RMAX + (RMIN - RMAX) * (i / (NIVEIS - 1));
+  const n = nivel(R, ALT, 0.24, 22);
+  n.position.y = Y0 + i * PASSO; n.rotation.y = Math.random() * 6;
+  arvore.add(n); niveis.push({ R, y: n.position.y });
+}
+const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.7, 10),
+  new THREE.MeshLambertMaterial({ color: 0x5a3820 }));
+tronco.position.y = 0.05; arvore.add(tronco);
+
+// Estrela de cinco pontas
+const forma = new THREE.Shape();
+for (let i = 0; i < 10; i++) {
+  const r = i % 2 ? 0.15 : 0.34, a = i * Math.PI / 5 + Math.PI / 2;
+  i ? forma.lineTo(Math.cos(a) * r, Math.sin(a) * r) : forma.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+}
+forma.closePath();
+const gEst = new THREE.ExtrudeGeometry(forma, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
+gEst.translate(0, 0, -0.04);
+const estrela = new THREE.Mesh(gEst, new THREE.MeshStandardMaterial({
+  color: 0xffd45e, emissive: 0xffa000, emissiveIntensity: 0.7, metalness: 0.4, roughness: 0.3 }));
+estrela.position.y = topoY + 0.18; arvore.add(estrela);
+
+function brilho(cor) {
+  const c = document.createElement("canvas"); c.width = c.height = 64;
+  const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, cor); g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+  return new THREE.CanvasTexture(c);
+}
+const halo = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: brilho("rgba(255,215,100,0.9)"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+halo.scale.set(1.8, 1.8, 1); halo.position.copy(estrela.position); arvore.add(halo);
+const luzEstrela = new THREE.PointLight(0xffc860, 1.1, 8); luzEstrela.position.copy(estrela.position); arvore.add(luzEstrela);
+
+// Fio dourado em espiral
+const pts = [];
+for (let k = 0; k <= 160; k++) {
+  const t = k / 160, y = Y0 + 0.2 + t * (topoY - Y0 - 0.9);
+  pts.push(new THREE.Vector3(Math.cos(t * 26) * raioEm(y), y, Math.sin(t * 26) * raioEm(y)));
+}
+arvore.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.022, 6),
+  new THREE.MeshStandardMaterial({ color: 0xf2c14e, emissive: 0x6a4300, metalness: 0.8, roughness: 0.3 })));
+
+// Luzinhas que piscam
+const paleta = [0xfff1b8, 0xff6b5e, 0x7cc4ff, 0xffd45e, 0xa6f0b0];
+const luzes = [];
+for (let k = 0; k < 80; k++) {
+  const t = k / 80, y = Y0 + 0.1 + t * (topoY - Y0 - 0.8), a = t * 18 + 1;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: paleta[k % 5] }));
+  m.position.set(Math.cos(a) * raioEm(y) * 1.02, y - 0.05, Math.sin(a) * raioEm(y) * 1.02);
+  m.userData.fase = Math.random() * 6.28; arvore.add(m); luzes.push(m);
+}
+
+// Bolas de Natal brilhantes
+const coresBolas = [0xd8353a, 0xf2c14e, 0xfdf8ee, 0x3b82c4];
+niveis.slice(0, 8).forEach((nv, i) => {
+  for (let n = 0; n < 4; n++) {
+    const a = Math.random() * 6.28, r = nv.R * 0.78;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), new THREE.MeshStandardMaterial({
+      color: coresBolas[(i + n) % 4], metalness: 0.5, roughness: 0.2 }));
+    b.position.set(Math.cos(a) * r, nv.y - 0.12, Math.sin(a) * r); arvore.add(b);
+  }
+});
+
+// Presentes
+function presente(x, z, w, h, cor) {
+  const g = new THREE.Group(), fita = new THREE.MeshLambertMaterial({ color: 0xf2c14e });
+  const c = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshLambertMaterial({ color: cor }));
+  const f1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.02, h * 1.02, w * 0.16), fita);
+  const f2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.16, h * 1.02, w * 1.02), fita);
+  g.add(c, f1, f2); g.position.set(x, h / 2 - 0.3, z); g.rotation.y = x; arvore.add(g);
+}
+presente(1.1, 0.7, 0.55, 0.4, 0xc23a3a); presente(-1.2, 0.5, 0.45, 0.5, 0x2c6fb0); presente(0.5, 1.2, 0.38, 0.3, 0x3a9a5a);
+
+// Neve
+const N = 700, pos = new Float32Array(N * 3), vel = new Float32Array(N);
+for (let i = 0; i < N; i++) {
+  pos[i * 3] = (Math.random() - 0.5) * 12; pos[i * 3 + 1] = (Math.random() - 0.5) * 8;
+  pos[i * 3 + 2] = -1 - Math.random() * 8; vel[i] = 0.4 + Math.random() * 0.8;
+}
+const geoNeve = new THREE.BufferGeometry();
+geoNeve.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+scene.add(new THREE.Points(geoNeve, new THREE.PointsMaterial({
+  size: 0.14, map: brilho("rgba(255,255,255,1)"), transparent: true, depthWrite: false })));
+
+// Rodar com o dedo
+let rotY = 0, arrastar = false, ultimoX = 0;
+canvas.addEventListener("pointerdown", e => { arrastar = true; ultimoX = e.clientX; });
+addEventListener("pointerup", () => arrastar = false);
+addEventListener("pointermove", e => { if (arrastar) { rotY += (e.clientX - ultimoX) * 0.01; ultimoX = e.clientX; } });
+
+function ajustar() {
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+}
+addEventListener("resize", ajustar); ajustar();
+
+const relogio = new THREE.Clock();
+function animar() {
+  requestAnimationFrame(animar);
+  const dt = relogio.getDelta(), t = relogio.elapsedTime;
+  if (!arrastar) rotY += dt * 0.3;
+  arvore.rotation.y = rotY;
+  estrela.rotation.y = Math.sin(t * 0.8) * 0.6;
+  halo.material.opacity = 0.75 + 0.25 * Math.sin(t * 2.2);
+  luzes.forEach(l => l.scale.setScalar(1 + 0.45 * Math.sin(t * 3 + l.userData.fase)));
+  for (let i = 0; i < N; i++) {
+    pos[i * 3 + 1] -= vel[i] * dt; pos[i * 3] += Math.sin(t + i) * 0.003;
+    if (pos[i * 3 + 1] < -4) pos[i * 3 + 1] = 4;
+  }
+  geoNeve.attributes.position.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+animar();
+
+/* ================= Câmara, áudio e mensagem ================= */
+const voz = $("voz"), botaoSom = $("som");
+let mudo = false;
+
+function mostrarMensagem() { $("msg").classList.add("ver"); Musica.volume(CONFIG.volumeMusica); }
+
+async function ligarCamara() {
+  try {
+    const fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+    $("cam").srcObject = fluxo; await $("cam").play();
+    document.body.classList.add("com-camara");
+  } catch (e) { console.warn("Sem câmara, a usar o fundo de Natal:", e); }
+}
+
+$("abrir").addEventListener("click", async () => {
+  $("abrir").disabled = true;
+  Musica.vol = CONFIG.volumeMusica;
+  Musica.iniciar();                 // arranca já no toque (exigido pelo browser)
+  await ligarCamara();
+  $("inicio").classList.add("fora");
+  botaoSom.style.display = "block";
+  setTimeout(() => $("titulo").classList.add("ver"), 400);
+
+  let mostrada = false;
+  const fim = () => { if (!mostrada) { mostrada = true; mostrarMensagem(); } };
+  setTimeout(() => {
+    Musica.volume(CONFIG.volumeMusicaComVoz);
+    voz.play().catch(fim);
+    voz.addEventListener("ended", fim);
+    voz.addEventListener("error", () => setTimeout(fim, CONFIG.segundosSemVoz * 1000));
+  }, 2500);
+  setTimeout(fim, (CONFIG.segundosSemVoz + 40) * 1000);   // rede de segurança
+});
+
+botaoSom.addEventListener("click", () => {
+  mudo = !mudo; Musica.silenciar(mudo); voz.muted = mudo;
+  botaoSom.innerHTML = mudo ? "&#128263;" : "&#128266;";
+});
+</script>
+</body>
+</html>
