@@ -436,8 +436,7 @@ addEventListener("resize", ajustar); ajustar();
 
 /* ---------- Orientação do telemóvel (iOS e Android) ---------- */
 const eul = new THREE.Euler(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
-const qDev = new THREE.Quaternion(), qBase = new THREE.Quaternion(), qRel = new THREE.Quaternion();
-let temOrient = false, yaw = 0, pitch = 0;
+const qDev = new THREE.Quaternion(); let temOrient = false, yaw = 0, pitch = 0;
 let estadoMov = "a aguardar", fonteMov = "", camOk = false, ancorado = false;
 function lerOrient(e) {
   if (e.alpha == null || e.beta == null) return;
@@ -467,8 +466,7 @@ function sensorGenerico() {                      // alternativa para o Chrome em
   } catch (e) {}
 }
 function ancorar() {                              // a árvore fica à frente do ponto para onde se apontava ao começar
-  if (temOrient) qBase.copy(qDev);
-  mundo.quaternion.identity();
+  if (temOrient) { eul.setFromQuaternion(qDev, "YXZ"); eul.z = 0; mundo.quaternion.setFromEuler(eul); }
   ancorado = temOrient; mundo.updateMatrixWorld(true);
 }
 let arrastar = false, ux = 0, uy = 0;              // sem giroscópio (computador): arrastar para olhar à volta
@@ -578,12 +576,7 @@ function animar() {
   requestAnimationFrame(animar);
   const dt = Math.min(relogio.getDelta(), 0.05), t = relogio.elapsedTime, ta = iniciou ? t - tIni : -1;
   if (iniciou && temOrient && !ancorado) ancorar();
-  if (temOrient) {
-    qRel.copy(qBase).invert().multiply(qDev);
-    camera.quaternion.copy(qRel);
-  } else {
-    camera.quaternion.setFromEuler(eul.set(pitch, yaw, 0, "YXZ"));
-  }
+  if (temOrient) camera.quaternion.copy(qDev); else camera.quaternion.setFromEuler(eul.set(pitch, yaw, 0, "YXZ"));
 
   const grow = ease(lim((ta - 0.9) / 3.6));
   arvore.rotation.y = t * 0.3;
