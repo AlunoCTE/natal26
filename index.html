@@ -5,58 +5,74 @@
 <title>Boas Festas</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
-  :root { --noite: #0e1b3d; --ouro: #f2c14e; --neve: #fdf8ee; }
+  :root { --noite: #0a0f18; --ouro: #5afbe1; --neve: #ffffff; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; overflow: hidden; background: var(--noite); color: var(--neve);
     font-family: "Fraunces", Georgia, serif; }
   #cam { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
   body.com-camara #cam { display: block; }
   body:not(.com-camara) #fundo { position: fixed; inset: 0;
-    background: radial-gradient(ellipse at 50% 100%, #24407a 0%, var(--noite) 70%); }
+    background: radial-gradient(ellipse at 50% 100%, #1a1d24 0%, var(--noite) 70%); }
   #gl { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  #inicio { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
-    justify-content: center; text-align: center; padding: 24px; gap: 20px;
-    background: radial-gradient(ellipse at 50% 30%, #1f3a72 0%, var(--noite) 75%); transition: opacity .6s; }
-  #inicio.fora { opacity: 0; pointer-events: none; }
-  #inicio h1 { font-size: clamp(2rem, 8vw, 3.2rem); margin: 0; font-weight: 700; color: var(--ouro); line-height: 1.1; }
-  #inicio p { margin: 0; max-width: 28ch; font-size: 1.1rem; line-height: 1.5; }
   button { font: inherit; cursor: pointer; }
-  #abrir { background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 16px 34px;
-    font-size: 1.15rem; font-weight: 700; }
-  #abrir:focus-visible, #som:focus-visible { outline: 3px solid var(--neve); outline-offset: 3px; }
-  #aviso { font-size: .85rem; opacity: .75; max-width: 32ch; }
+  #dica:focus-visible, #som:focus-visible { outline: 3px solid var(--neve); outline-offset: 3px; }
   #titulo { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 28px); left: 0; right: 0; z-index: 5;
     text-align: center; font-size: clamp(1.8rem, 7vw, 3rem); font-weight: 700; color: var(--ouro);
     text-shadow: 0 2px 14px rgba(0,0,0,.7); opacity: 0; transition: opacity 1.5s; padding: 0 16px; }
   #msg { position: fixed; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 24px); z-index: 5;
-    margin: 0 auto; max-width: 34rem; padding: 18px 20px; border-radius: 14px; text-align: center;
-    background: rgba(14, 27, 61, .78); font-size: 1.05rem; line-height: 1.55; font-style: italic;
+    margin: 0 auto; max-width: 34rem; padding: 14px 18px; border-radius: 14px; text-align: center;
+    background: rgba(10, 15, 24, .78); font-size: .98rem; line-height: 1.5; font-style: italic;
     opacity: 0; transform: translateY(12px); transition: opacity 1.2s, transform 1.2s; }
-  .logo-msg { display: block; height: 64px; width: auto; margin: 14px auto 0; }
-  #logo-ini { width: min(46vw, 190px); height: auto; filter: drop-shadow(0 4px 18px rgba(0,0,0,.45)); }
+  .logo-msg { display: block; height: 52px; width: auto; margin: 10px auto 0; }
+  #dica { position: fixed; left: 50%; transform: translateX(-50%); top: 40%;
+    z-index: 6; background: rgba(10, 15, 24, .82); color: var(--ouro); border: 2px solid var(--ouro); border-radius: 999px;
+    padding: 14px 26px; font-size: 1.05rem; font-weight: 700; animation: pulsa 1.9s ease-in-out infinite; transition: opacity .5s; }
+  #dica.fora { opacity: 0; pointer-events: none; animation: none; }
+  @keyframes pulsa { 0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(90,251,225,.5); }
+    50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 18px 6px rgba(90,251,225,.35); } }
   #msg small { display: block; margin-top: 10px; font-style: normal; color: var(--ouro); font-weight: 700; }
   .ver { opacity: 1 !important; transform: none !important; }
   #som { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; z-index: 6; width: 44px; height: 44px;
-    border-radius: 50%; border: 0; background: rgba(14, 27, 61, .7); color: var(--neve); font-size: 1.2rem; display: none; }
+    border-radius: 50%; border: 0; background: rgba(10, 15, 24, .7); color: var(--neve); font-size: 1.2rem; display: none; }
+  #inicio { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; text-align: center; padding: 24px; gap: 18px;
+    background: radial-gradient(ellipse at 50% 30%, #1a1d24 0%, var(--noite) 75%); transition: opacity .6s; }
+  #inicio.fora { opacity: 0; pointer-events: none; }
+  #inicio h1 { font-size: clamp(2rem, 8vw, 3.2rem); margin: 0; font-weight: 700; color: var(--ouro); line-height: 1.1; }
+  #inicio p { margin: 0; max-width: 28ch; font-size: 1.1rem; line-height: 1.5; }
+  #logo-ini { width: min(44vw, 180px); height: auto; filter: drop-shadow(0 4px 18px rgba(0,0,0,.45)); }
+  #comecar { background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 16px 34px; font-size: 1.15rem; font-weight: 700; }
+  #comecar:focus-visible { outline: 3px solid var(--neve); outline-offset: 3px; }
+  #aviso { font-size: .85rem; opacity: .75; max-width: 32ch; }
+  #dica { max-width: 88vw; text-align: center; line-height: 1.35; }
+  #estado { position: fixed; left: 10px; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 6; font-size: 12px;
+    color: rgba(255,255,255,.85); background: rgba(10,15,24,.65); padding: 4px 9px; border-radius: 8px; opacity: 0; transition: opacity .6s; }
+  #estado.ver { opacity: 1; }
+  #tentar { position: fixed; left: 50%; transform: translateX(-50%); top: calc(env(safe-area-inset-top, 0px) + 40px); z-index: 7; display: none;
+    background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 12px 22px; font-size: 1rem; font-weight: 700; }
+  #tentar.ver { display: block; }
+  #dica { animation: none; border-radius: 16px; font-size: .92rem; padding: 10px 16px; max-width: 86vw; }
+  #tentar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 190px); }
 </style>
 </head>
 <body>
 <video id="cam" playsinline muted autoplay></video>
 <div id="fundo"></div>
 <canvas id="gl"></canvas>
-<h2 id="titulo"></h2>
-<p id="msg"></p>
 <button id="som" aria-label="Ligar ou desligar o som">&#128266;</button>
 
 <div id="inicio">
   <img id="logo-ini" alt="Logotipo do Clube CTE de Informática">
-  <h1 id="ini-titulo"></h1>
-  <p>Tem um cartão de Natal à sua espera.</p>
-  <button id="abrir">Abrir o cartão</button>
-  <span id="aviso">Vai ser pedido o acesso à câmara. Se preferir, pode recusar: o cartão abre na mesma.</span>
+  <h1>Boas Festas!</h1>
+  <p>Tem um cartão de Natal em realidade aumentada à sua espera.</p>
+  <button id="comecar">Toque para começar</button>
+  <span id="aviso">Vai ser pedido o acesso à câmara e ao movimento do telemóvel. Se preferir, pode recusar: o cartão abre na mesma.</span>
 </div>
+<div id="dica" class="fora"></div>
+<div id="estado"></div>
+<button id="tentar">Ativar a câmara</button>
 
 <audio id="voz" src="audio/mensagem.mp3" preload="auto"></audio>
 
@@ -66,32 +82,28 @@
 const CONFIG = {
   titulo: "Boas Festas!",
   mensagem: "Os alunos do Clube CTE de Informática desejam um Natal cheio de Paz e um Ano Novo com Grandes Projetos.",
-  logotipo: "img/logo.png",
-  volumeMusica: 0.35,
+  segundosPorLetra: 0.05,    // ritmo a que as letras saem do livro (menor = mais rápido)
+  volumeMusica: 0.4,
   volumeMusicaComVoz: 0.12,
   segundosSemVoz: 8,
-  musicaFicheiro: ""   // vazio = música gerada no código ("Noite Feliz"). Ou ex.: "audio/musica.mp3"
+  musicaFicheiro: ""   // vazio = música gerada no código ("Jingle Bells"). Ou ex.: "audio/musica.mp3"
 };
 /* ============================= */
 
 const $ = id => document.getElementById(id);
-$("ini-titulo").textContent = CONFIG.titulo;
-$("titulo").textContent = CONFIG.titulo;
-$("msg").innerHTML = CONFIG.mensagem + '<img class="logo-msg" src="' + CONFIG.logotipo + '" alt="Logotipo do Clube CTE de Informática">';
-$("logo-ini").src = CONFIG.logotipo;
 
 /* ================= MÚSICA (sintetizada) =================
-   Melodia "Noite Feliz" (Franz Gruber, 1818): domínio público, sem direitos.
-   Som de caixa de música + acordes suaves + reverberação. */
+   Melodia "Jingle Bells" (J. Pierpont, 1857): domínio público, sem direitos.
+   Caixa de música alegre + baixo e acordes saltitantes + guizos de trenó. */
 const Musica = {
-  ctx: null, master: null, bus: null, el: null, vol: 0.35, mudo: false,
-  MELODIA: "G4:1.5 A4:.5 G4:1 E4:3 G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 B4:3 C5:2 C5:1 G4:3 " +
-           "A4:2 A4:1 C5:1.5 B4:.5 A4:1 G4:1.5 A4:.5 G4:1 E4:3 A4:2 A4:1 C5:1.5 B4:.5 A4:1 " +
-           "G4:1.5 A4:.5 G4:1 E4:3 D5:2 D5:1 F5:1.5 D5:.5 B4:1 C5:3 E5:3 C5:1 G4:1 E4:1 " +
-           "G4:1.5 F4:.5 D4:1 C4:3",
-  BARRAS: "C C C C G G C C F F C C F F C C G G C C C G C".split(" "),
-  ACORDES: { C: ["C3", "G3", "E4"], G: ["G2", "D3", "B3"], F: ["F2", "C3", "A3"] },
-  BPM: 64,
+  ctx: null, master: null, bus: null, ruido: null, el: null, vol: 0.4, mudo: false, BPM: 132,
+  MELODIA: "E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 " +
+           "F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 E5:1 D5:1 D5:1 E5:1 D5:2 G5:2 " +
+           "E5:1 E5:1 E5:2 E5:1 E5:1 E5:2 E5:1 G5:1 C5:1.5 D5:.5 E5:4 " +
+           "F5:1 F5:1 F5:1.5 F5:.5 F5:1 E5:1 E5:1 E5:.5 E5:.5 G5:1 G5:1 F5:1 D5:1 C5:4",
+  BARRAS: "C C C C F F C G C C C C F F G C".split(" "),
+  ACORDES: { C: ["C4", "E4", "G4"], F: ["F3", "A3", "C4"], G: ["G3", "B3", "D4"] },
+  BAIXOS: { C: ["C3", "G2"], F: ["F2", "C3"], G: ["G2", "D3"] },
   freq(n) {
     const s = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[n[0]], o = +n[1];
     return 440 * Math.pow(2, (12 * (o + 1) + s - 69) / 12);
@@ -103,55 +115,66 @@ const Musica = {
     }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
-    const c = this.ctx = new AC();
+    const c = this.ctx = new AC(); if (c.resume) c.resume();
     this.master = c.createGain(); this.master.gain.value = this.mudo ? 0 : this.vol;
     this.master.connect(c.destination);
-    // reverberação: ruído com decaimento
-    const len = c.sampleRate * 2.8, ir = c.createBuffer(2, len, c.sampleRate);
-    for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch);
-      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.5);
-    }
+    const len = c.sampleRate * 1.6, ir = c.createBuffer(2, len, c.sampleRate);   // reverberação curta
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch);
+      for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
     const conv = c.createConvolver(); conv.buffer = ir;
-    const molhado = c.createGain(); molhado.gain.value = 0.45;
+    const molhado = c.createGain(); molhado.gain.value = 0.3;
     this.bus = c.createGain();
     this.bus.connect(this.master); this.bus.connect(conv); conv.connect(molhado); molhado.connect(this.master);
+    this.ruido = c.createBuffer(1, c.sampleRate * 0.15, c.sampleRate);          // para os guizos
+    const r = this.ruido.getChannelData(0); for (let i = 0; i < r.length; i++) r[i] = Math.random() * 2 - 1;
     this.agendar(c.currentTime + 0.3);
   },
-  nota(f, t, dur) {   // timbre de caixa de música
+  nota(f, t, dur) {   // caixa de música, curta e brilhante
     const c = this.ctx, g = c.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.22, t + 0.01);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + Math.min(dur * 1.8, 2.6));
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.2, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + Math.min(dur * 1.3 + 0.15, 1.5));
     g.connect(this.bus);
-    [[f, "sine", 1], [f * 2, "triangle", 0.25], [f * 4, "sine", 0.06]].forEach(([fr, tp, v]) => {
+    [[f, "sine", 1], [f * 2, "triangle", 0.3], [f * 4, "sine", 0.08]].forEach(([fr, tp, v]) => {
       const o = c.createOscillator(), og = c.createGain();
       o.type = tp; o.frequency.value = fr; og.gain.value = v;
-      o.connect(og); og.connect(g); o.start(t); o.stop(t + 3);
+      o.connect(og); og.connect(g); o.start(t); o.stop(t + 1.8);
     });
   },
-  pad(notas, t, dur) {   // acorde macio de fundo
+  baixo(f, t, beat) {
+    const c = this.ctx, o = c.createOscillator(), g = c.createGain();
+    o.type = "sine"; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.3, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + beat * 0.9);
+    o.connect(g); g.connect(this.bus); o.start(t); o.stop(t + beat);
+  },
+  acorde(notas, t) {   // "pá" curto nos tempos fracos
     const c = this.ctx, g = c.createGain(), lp = c.createBiquadFilter();
-    lp.type = "lowpass"; lp.frequency.value = 700;
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(0.05, t + 0.7);
-    g.gain.linearRampToValueAtTime(0, t + dur + 0.6);
+    lp.type = "lowpass"; lp.frequency.value = 2200;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.06, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
     lp.connect(g); g.connect(this.bus);
-    notas.forEach(n => {
-      const o = c.createOscillator(); o.type = "triangle"; o.frequency.value = this.freq(n);
-      o.connect(lp); o.start(t); o.stop(t + dur + 0.7);
-    });
+    notas.forEach(n => { const o = c.createOscillator(); o.type = "triangle"; o.frequency.value = this.freq(n);
+      o.connect(lp); o.start(t); o.stop(t + 0.3); });
+  },
+  guizo(t, v) {        // guizos de trenó
+    const c = this.ctx, s = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
+    s.buffer = this.ruido; hp.type = "highpass"; hp.frequency.value = 6500;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.05 * v, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    s.connect(hp); hp.connect(g); g.connect(this.bus); s.start(t); s.stop(t + 0.12);
   },
   agendar(t0) {
     const beat = 60 / this.BPM; let t = t0;
-    this.MELODIA.split(" ").forEach(s => {
-      const [n, d] = s.split(":"), dur = parseFloat(d) * beat;
-      this.nota(this.freq(n), t, dur); t += dur;
+    this.MELODIA.split(" ").forEach(s => { const [n, d] = s.split(":"), dur = parseFloat(d) * beat;
+      this.nota(this.freq(n), t, dur); t += dur; });
+    this.BARRAS.forEach((ac, b) => {
+      const tb = t0 + b * 4 * beat;
+      [0, 2].forEach((k, j) => this.baixo(this.freq(this.BAIXOS[ac][j]), tb + k * beat, beat));
+      [1, 3].forEach(k => this.acorde(this.ACORDES[ac], tb + k * beat));
+      for (let h = 0; h < 8; h++) this.guizo(tb + h * beat / 2, h % 2 ? 0.5 : 1);
     });
-    this.BARRAS.forEach((ac, i) => this.pad(this.ACORDES[ac], t0 + i * 3 * beat, 3 * beat));
-    const total = t - t0 + 2 * beat;   // pausa curta antes de repetir
-    const espera = (t0 + total - this.ctx.currentTime - 1.5) * 1000;
-    setTimeout(() => this.agendar(t0 + total), Math.max(espera, 0));
+    const total = 64 * beat;
+    setTimeout(() => this.agendar(t0 + total), Math.max((t0 + total - this.ctx.currentTime - 1.5) * 1000, 0));
   },
   volume(v) {
     this.vol = v;
@@ -161,70 +184,20 @@ const Musica = {
   silenciar(m) { this.mudo = m; this.volume(this.vol); }
 };
 
-/* ================= CENA 3D ================= */
+const LOGO_DATA = "data:image/png;base64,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";   // logotipo embebido: não depende de ficheiros
+
+/* ================= CENA 3D em AR (câmara + giroscópio) ================= */
 const canvas = $("gl");
 const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 50);
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const sol = new THREE.DirectionalLight(0xfff0d0, 0.9); sol.position.set(2, 3, 3); scene.add(sol);
+const camera = new THREE.PerspectiveCamera(63, 1, 0.1, 60);
+const mundo = new THREE.Group(); scene.add(mundo);          // tudo o que está "fixo no espaço" vive aqui
 
-const arvore = new THREE.Group();
-arvore.scale.setScalar(0.72);
-arvore.position.set(0, -1.9, -5.5);
-scene.add(arvore);
-
-// Cada nível: cone com pontas irregulares e ramos a cair
-function nivel(R, H, queda, seg) {
-  const pos = [0, H, 0], col = [0.42, 0.7, 0.38], idx = [];
-  for (let i = 0; i < seg; i++) {           // anel interior
-    const a = i / seg * Math.PI * 2, r = R * 0.5 * (0.9 + Math.random() * 0.2);
-    pos.push(Math.cos(a) * r, H * 0.45, Math.sin(a) * r); col.push(0.1, 0.32, 0.17);
-  }
-  for (let i = 0; i < seg; i++) {           // pontas: longas e curtas alternadas
-    const a = i / seg * Math.PI * 2, longa = i % 2, r = R * (longa ? 1 : 0.6) * (0.88 + Math.random() * 0.24);
-    pos.push(Math.cos(a) * r, -queda * (longa ? 1 : 0.3) + (Math.random() - 0.5) * 0.12, Math.sin(a) * r);
-    longa ? col.push(0.2, 0.5, 0.26) : col.push(0.09, 0.28, 0.15);
-  }
-  for (let i = 0; i < seg; i++) {
-    const j = (i + 1) % seg, a = 1 + i, a2 = 1 + j, b = 1 + seg + i, b2 = 1 + seg + j;
-    idx.push(0, a, a2, a, b, a2, a2, b, b2);
-  }
-  const g = new THREE.BufferGeometry();
-  g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
-  return new THREE.Mesh(g, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true, side: THREE.DoubleSide }));
-}
-
-const NIVEIS = 9, PASSO = 0.38, ALT = 1.1, Y0 = 0.35, RMAX = 1.7, RMIN = 0.4;
-const topoY = Y0 + (NIVEIS - 1) * PASSO + ALT;
-const raioEm = y => (RMAX * (1 - (y - Y0) / (topoY - Y0)) + 0.1) * 0.9;
-const niveis = [];
-for (let i = 0; i < NIVEIS; i++) {
-  const R = RMAX + (RMIN - RMAX) * (i / (NIVEIS - 1));
-  const n = nivel(R, ALT, 0.24, 22);
-  n.position.y = Y0 + i * PASSO; n.rotation.y = Math.random() * 6;
-  arvore.add(n); niveis.push({ R, y: n.position.y });
-}
-const tronco = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.26, 0.7, 10),
-  new THREE.MeshLambertMaterial({ color: 0x5a3820 }));
-tronco.position.y = 0.05; arvore.add(tronco);
-
-// Estrela de cinco pontas
-const forma = new THREE.Shape();
-for (let i = 0; i < 10; i++) {
-  const r = i % 2 ? 0.15 : 0.34, a = i * Math.PI / 5 + Math.PI / 2;
-  i ? forma.lineTo(Math.cos(a) * r, Math.sin(a) * r) : forma.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-}
-forma.closePath();
-const gEst = new THREE.ExtrudeGeometry(forma, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
-gEst.translate(0, 0, -0.04);
-const estrela = new THREE.Mesh(gEst, new THREE.MeshStandardMaterial({
-  color: 0xffd45e, emissive: 0xffa000, emissiveIntensity: 0.7, metalness: 0.4, roughness: 0.3 }));
-estrela.position.y = topoY + 0.18; arvore.add(estrela);
-
+const lim = v => Math.max(0, Math.min(1, v));
+const ease = p => p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+const back = p => 1 + 2.70158 * Math.pow(p - 1, 3) + 1.70158 * Math.pow(p - 1, 2);
+const ADD = THREE.AdditiveBlending;
 function brilho(cor) {
   const c = document.createElement("canvas"); c.width = c.height = 64;
   const x = c.getContext("2d"), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -232,130 +205,398 @@ function brilho(cor) {
   x.fillStyle = g; x.fillRect(0, 0, 64, 64);
   return new THREE.CanvasTexture(c);
 }
-const halo = new THREE.Sprite(new THREE.SpriteMaterial({
-  map: brilho("rgba(255,215,100,0.9)"), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
-halo.scale.set(1.8, 1.8, 1); halo.position.copy(estrela.position); arvore.add(halo);
-const luzEstrela = new THREE.PointLight(0xffc860, 1.1, 8); luzEstrela.position.copy(estrela.position); arvore.add(luzEstrela);
-
-// Fio dourado em espiral
-const pts = [];
-for (let k = 0; k <= 160; k++) {
-  const t = k / 160, y = Y0 + 0.2 + t * (topoY - Y0 - 0.9);
-  pts.push(new THREE.Vector3(Math.cos(t * 26) * raioEm(y), y, Math.sin(t * 26) * raioEm(y)));
+const sprite = (cor, op = 1) => new THREE.Sprite(new THREE.SpriteMaterial({
+  map: brilho(cor), blending: ADD, depthWrite: false, transparent: true, opacity: op }));
+function digBranco(ch) {
+  const c = document.createElement("canvas"); c.width = c.height = 64; const x = c.getContext("2d");
+  x.font = '700 54px "Courier New", monospace'; x.textAlign = "center"; x.textBaseline = "middle";
+  x.shadowColor = "#fff"; x.shadowBlur = 8; x.fillStyle = "#fff"; x.fillText(ch, 32, 34);
+  return new THREE.CanvasTexture(c);
 }
-arvore.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 400, 0.022, 6),
-  new THREE.MeshStandardMaterial({ color: 0xf2c14e, emissive: 0x6a4300, metalness: 0.8, roughness: 0.3 })));
+function digitoTex(ch) {
+  const c = document.createElement("canvas"); c.width = 100; c.height = 150; const x = c.getContext("2d");
+  x.font = '700 110px "Courier New", monospace'; x.textAlign = "center"; x.textBaseline = "middle";
+  x.shadowColor = "#5afbe1"; x.shadowBlur = 22; x.fillStyle = "#5afbe1"; x.fillText(ch, 50, 80); x.fillText(ch, 50, 80);
+  return new THREE.CanvasTexture(c);
+}
+const DIG = [digitoTex("0"), digitoTex("1")];
 
-// Luzinhas que piscam
-const paleta = [0xfff1b8, 0xff6b5e, 0x7cc4ff, 0xffd45e, 0xa6f0b0];
-const luzes = [];
-for (let k = 0; k < 80; k++) {
-  const t = k / 80, y = Y0 + 0.1 + t * (topoY - Y0 - 0.8), a = t * 18 + 1;
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), new THREE.MeshBasicMaterial({ color: paleta[k % 5] }));
-  m.position.set(Math.cos(a) * raioEm(y) * 1.02, y - 0.05, Math.sin(a) * raioEm(y) * 1.02);
-  m.userData.fase = Math.random() * 6.28; arvore.add(m); luzes.push(m);
+/* ---------- A árvore holográfica feita de zeros e uns ---------- */
+const YB = 0.95, TH = 2.1, RT = 1.15, TIERS = 6, NP = 1700, NZ = 850, NL = 90, NO = 36;
+const arvore = new THREE.Group(); arvore.position.set(0, -2.0, -5.2); mundo.add(arvore);
+const raioH = h => RT * Math.pow(1 - h, 0.9) * (0.74 + 0.26 * (1 - ((h * TIERS) % 1)));
+const pts = Array.from({ length: NP }, () => ({ h: Math.random(), a: Math.random() * 6.283,
+  rf: Math.random() < 0.7 ? 0.9 + Math.random() * 0.12 : Math.random() * 0.85, v: 0.04 + Math.random() * 0.08, f: Math.random() * 6.28 }));
+function pontos(n, tam, tex) {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  g.setAttribute("color", new THREE.BufferAttribute(new Float32Array(n * 3), 3));
+  const o = new THREE.Points(g, new THREE.PointsMaterial({ size: tam, map: tex, vertexColors: true, transparent: true, blending: ADD, depthWrite: false }));
+  o.frustumCulled = false; arvore.add(o); return o;
+}
+const zeros = pontos(NZ, 0.17, digBranco("0")), uns = pontos(NP - NZ, 0.17, digBranco("1"));
+const glow = brilho("rgba(255,255,255,1)");
+const luzes = pontos(NL, 0.15, glow), bolas = pontos(NO, 0.24, glow);
+const luzesInfo = [], bolasInfo = [], PAL = [[1, 0.2, 0.3], [1, 1, 1], [0.35, 1, 0.88], [1, 0.2, 0.3]];
+for (let i = 0; i < NL; i++) {                                // fio de luzinhas em espiral
+  const h = 0.04 + 0.9 * i / NL, a = h * 14 * Math.PI, r = raioH(h) * 1.04, P = luzes.geometry.attributes.position.array;
+  P[i * 3] = Math.cos(a) * r; P[i * 3 + 1] = YB + h * TH; P[i * 3 + 2] = Math.sin(a) * r; luzesInfo.push(Math.random() * 6.28);
+}
+for (let i = 0; i < NO; i++) {                                // bolas de Natal
+  const h = 0.08 + Math.random() * 0.82, a = Math.random() * 6.283, r = raioH(h) * 1.0, P = bolas.geometry.attributes.position.array;
+  P[i * 3] = Math.cos(a) * r; P[i * 3 + 1] = YB + h * TH; P[i * 3 + 2] = Math.sin(a) * r; bolasInfo.push({ c: PAL[i % 4], f: Math.random() * 6.28, h });
+}
+// estrela de cinco pontas no topo
+const forma = new THREE.Shape();
+for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.14 : 0.32, a = i * Math.PI / 5 + Math.PI / 2;
+  i ? forma.lineTo(Math.cos(a) * r, Math.sin(a) * r) : forma.moveTo(Math.cos(a) * r, Math.sin(a) * r); }
+forma.closePath();
+const gEst = new THREE.ExtrudeGeometry(forma, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 2 }); gEst.translate(0, 0, -0.03);
+const estrela = new THREE.Mesh(gEst, new THREE.MeshBasicMaterial({ color: 0xffffff }));
+estrela.position.y = YB + TH + 0.12; estrela.scale.setScalar(0.001); arvore.add(estrela);
+const halo = sprite("rgba(200,255,246,0.9)", 0); halo.scale.set(1.6, 1.6, 1); halo.position.copy(estrela.position); arvore.add(halo);
+const estrelaLocal = new THREE.Vector3(0, -2.0 + YB + TH + 0.12, -5.2);
+// anéis de luz no chão
+const aneis = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.26, 64), new THREE.MeshBasicMaterial({
+  color: 0x5afbe1, transparent: true, blending: ADD, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.02; arvore.add(m); return m; });
+// logotipo do CTE na base: a árvore cresce a partir dele
+const logoImg = new Image(); let logoSp = null, haloLogo = sprite("rgba(80,255,220,0.8)", 0);
+haloLogo.scale.set(2.4, 2.4, 1); haloLogo.position.set(0, 0.5, -0.05); arvore.add(haloLogo);
+function fazerLogo() {
+  if (logoSp || !logoImg.naturalWidth) return;
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+  x.fillStyle = "rgba(5,10,15,.9)"; x.beginPath(); x.arc(128, 128, 122, 0, 7); x.fill(); x.strokeStyle = "#5afbe1"; x.lineWidth = 8; x.stroke();
+  const k = 176 / Math.max(logoImg.naturalWidth, logoImg.naturalHeight);
+  x.drawImage(logoImg, 128 - logoImg.naturalWidth * k / 2, 128 - logoImg.naturalHeight * k / 2, logoImg.naturalWidth * k, logoImg.naturalHeight * k);
+  logoSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
+  logoSp.position.set(0, 0.5, 0); logoSp.scale.setScalar(0.001); arvore.add(logoSp);
+}
+logoImg.onload = fazerLogo; logoImg.src = LOGO_DATA; if (logoImg.complete) fazerLogo();
+$("logo-ini").src = LOGO_DATA;
+const ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const semHttps = location.protocol !== "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const emApp = /FBAN|FBAV|Instagram|GSA\/|Gmail|; wv\)|Line\//i.test(navigator.userAgent)
+  || (ehIOS && !/Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent));
+const ambienteMau = semHttps || emApp;                   // aqui a câmara e o movimento ficam bloqueados
+if (ambienteMau) {
+  const a = $("aviso");
+  a.textContent = semHttps ? "Esta é só uma cópia do ficheiro, sem câmara nem movimento. Abra o endereço https do cartão no Safari ou no Chrome."
+                           : "Está num browser dentro de uma app. Abra o endereço do cartão no Safari ou no Chrome.";
+  a.style.color = "#ff4d63"; a.style.opacity = 1; a.style.fontWeight = "700";
 }
 
-// Bolas de Natal brilhantes
-const coresBolas = [0xd8353a, 0xf2c14e, 0xfdf8ee, 0x3b82c4];
-niveis.slice(0, 8).forEach((nv, i) => {
-  for (let n = 0; n < 4; n++) {
-    const a = Math.random() * 6.28, r = nv.R * 0.78;
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.1, 14, 14), new THREE.MeshStandardMaterial({
-      color: coresBolas[(i + n) % 4], metalness: 0.5, roughness: 0.2 }));
-    b.position.set(Math.cos(a) * r, nv.y - 0.12, Math.sin(a) * r); arvore.add(b);
+function atualizarArvore(t, dt, ta, grow) {
+  const Pz = zeros.geometry.attributes.position.array, Cz = zeros.geometry.attributes.color.array;
+  const Pu = uns.geometry.attributes.position.array, Cu = uns.geometry.attributes.color.array;
+  for (let i = 0; i < NP; i++) {
+    const p = pts[i]; p.h -= p.v * dt; if (p.h < 0) p.h += 1;                          // chuva de código ao longo da árvore
+    const r = raioH(p.h) * p.rf, z = i < NZ, P = z ? Pz : Pu, C = z ? Cz : Cu, k = (z ? i : i - NZ) * 3;
+    P[k] = Math.cos(p.a) * r; P[k + 1] = YB + p.h * TH; P[k + 2] = Math.sin(p.a) * r;
+    const vis = lim((grow - p.h) / 0.05), fr = grow < 1 && grow > p.h ? lim(1 - (grow - p.h) / 0.1) : 0, tw = (0.6 + 0.4 * Math.sin(t * 3 + p.f)) * vis;
+    C[k] = (0.35 + 0.65 * fr) * tw; C[k + 1] = tw; C[k + 2] = (0.88 + 0.12 * fr) * tw;
   }
+  const Cl = luzes.geometry.attributes.color.array, Cb = bolas.geometry.attributes.color.array;
+  for (let i = 0; i < NL; i++) { const on = lim((ta - (3.4 + i / NL * 2.0)) / 0.4) * (0.55 + 0.45 * Math.sin(t * 2.2 + luzesInfo[i]));
+    Cl[i * 3] = on; Cl[i * 3 + 1] = on; Cl[i * 3 + 2] = on; }
+  for (let i = 0; i < NO; i++) { const b = bolasInfo[i], on = lim((ta - (3.6 + b.h * 2.0)) / 0.4) * (0.8 + 0.2 * Math.sin(t * 2 + b.f));
+    Cb[i * 3] = b.c[0] * on; Cb[i * 3 + 1] = b.c[1] * on; Cb[i * 3 + 2] = b.c[2] * on; }
+  [zeros, uns, luzes, bolas].forEach(o => { o.geometry.attributes.position.needsUpdate = true; o.geometry.attributes.color.needsUpdate = true; });
+}
+
+/* ---------- Chão holográfico: quadrícula fixa no espaço ---------- */
+const gpos = [], gcol = [];
+for (let i = -7; i <= 7; i++) [[i, -7, i, 7], [-7, i, 7, i]].forEach(([x0, z0, x1, z1]) => {
+  for (let k = 0; k < 14; k++) [k, k + 1].forEach(q => { const x = x0 + (x1 - x0) * q / 14, z = z0 + (z1 - z0) * q / 14, f = Math.max(0, 1 - Math.hypot(x, z) / 8.5);
+    gpos.push(x, -2, z); gcol.push(0.2 * f, 0.55 * f, 0.5 * f); });
 });
+const gGrade = new THREE.BufferGeometry();
+gGrade.setAttribute("position", new THREE.Float32BufferAttribute(gpos, 3)); gGrade.setAttribute("color", new THREE.Float32BufferAttribute(gcol, 3));
+const grade = new THREE.LineSegments(gGrade, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: ADD, depthWrite: false, opacity: 0 }));
+grade.frustumCulled = false; mundo.add(grade);
 
-// Presentes
-function presente(x, z, w, h, cor) {
-  const g = new THREE.Group(), fita = new THREE.MeshLambertMaterial({ color: 0xf2c14e });
-  const c = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshLambertMaterial({ color: cor }));
-  const f1 = new THREE.Mesh(new THREE.BoxGeometry(w * 1.02, h * 1.02, w * 0.16), fita);
-  const f2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.16, h * 1.02, w * 1.02), fita);
-  g.add(c, f1, f2); g.position.set(x, h / 2 - 0.3, z); g.rotation.y = x; arvore.add(g);
+/* ---------- Neve à nossa volta e faíscas ---------- */
+const N = 800, pos = new Float32Array(N * 3), vel = new Float32Array(N);
+for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 14; pos[i * 3 + 1] = (Math.random() - 0.5) * 8;
+  pos[i * 3 + 2] = (Math.random() - 0.5) * 14; vel[i] = 0.4 + Math.random() * 0.8; }
+const geoNeve = new THREE.BufferGeometry(); geoNeve.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+const matNeve = new THREE.PointsMaterial({ size: 0.12, map: brilho("rgba(255,255,255,1)"), transparent: true, depthWrite: false, opacity: 0 });
+const neve = new THREE.Points(geoNeve, matNeve); neve.frustumCulled = false; scene.add(neve);
+const MP = 1500, pp = new Float32Array(MP * 3), pc = new Float32Array(MP * 3), pv = new Float32Array(MP * 3), pl = new Float32Array(MP), pm = new Float32Array(MP).fill(1);
+let pidx = 0;
+const geoP = new THREE.BufferGeometry();
+geoP.setAttribute("position", new THREE.BufferAttribute(pp, 3)); geoP.setAttribute("color", new THREE.BufferAttribute(pc, 3));
+const faiscas = new THREE.Points(geoP, new THREE.PointsMaterial({ size: 0.1, map: brilho("rgba(200,255,246,1)"),
+  vertexColors: true, blending: ADD, transparent: true, depthWrite: false }));
+faiscas.frustumCulled = false; scene.add(faiscas);
+function emitir(o, n, v, sub, vida = 1.6) {
+  for (let k = 0; k < n; k++) { const i = (pidx++) % MP;
+    pp[i * 3] = o.x + (Math.random() - 0.5) * 0.15; pp[i * 3 + 1] = o.y + (Math.random() - 0.5) * 0.15; pp[i * 3 + 2] = o.z + (Math.random() - 0.5) * 0.15;
+    pv[i * 3] = (Math.random() - 0.5) * v; pv[i * 3 + 1] = (Math.random() - 0.3) * v + sub; pv[i * 3 + 2] = (Math.random() - 0.5) * v;
+    pl[i] = pm[i] = vida * (0.5 + Math.random()); }
 }
-presente(1.1, 0.7, 0.55, 0.4, 0xc23a3a); presente(-1.2, 0.5, 0.45, 0.5, 0x2c6fb0); presente(0.5, 1.2, 0.38, 0.3, 0x3a9a5a);
+const tmpW = new THREE.Vector3();
+const emL = (v, ...a) => { tmpW.copy(v); mundo.localToWorld(tmpW); emitir(tmpW, ...a); };   // posição local do "mundo" -> mundo real
 
-// Neve
-const N = 700, pos = new Float32Array(N * 3), vel = new Float32Array(N);
-for (let i = 0; i < N; i++) {
-  pos[i * 3] = (Math.random() - 0.5) * 12; pos[i * 3 + 1] = (Math.random() - 0.5) * 8;
-  pos[i * 3 + 2] = -1 - Math.random() * 8; vel[i] = 0.4 + Math.random() * 0.8;
+/* ---------- A mensagem: bits → palavras feitas de 0 e 1 → texto ---------- */
+const SPL = CONFIG.segundosPorLetra, VOO = 0.9, T0 = 5.4, PAD = 14, FONTE = "italic 700 92px Fraunces, Georgia, serif";
+const DOURADAS = ["Natal", "Paz", "Ano", "Novo", "Grandes", "Projetos"];
+const letras = [], palavras = [], centroTexto = new THREE.Vector3(), cacheTex = {};
+let finalFeito = false, espacoPx = 24;
+function binTex(ch, w, cor) {
+  const m = document.createElement("canvas"); m.width = w; m.height = 150; const mx = m.getContext("2d");
+  mx.font = FONTE; mx.textAlign = "center"; mx.textBaseline = "middle"; mx.fillStyle = "#fff"; mx.fillText(ch, w / 2, 78);
+  const d = mx.getImageData(0, 0, w, 150).data, c = document.createElement("canvas"); c.width = w; c.height = 150; const x = c.getContext("2d");
+  x.font = 'bold 9px "Courier New", monospace'; x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = cor; x.shadowColor = cor; x.shadowBlur = 6;
+  for (let gy = 0; gy < 150; gy += 6) for (let gx = 0; gx < w; gx += 6) {
+    let a = 0; for (let dy = 1; dy < 6; dy += 2) for (let dx = 1; dx < 6; dx += 2) a += d[(Math.min(149, gy + dy) * w + Math.min(w - 1, gx + dx)) * 4 + 3];
+    if (a > 255 * 3) x.fillText(Math.random() < 0.5 ? "0" : "1", gx + 3, gy + 3);
+  }
+  return new THREE.CanvasTexture(c);
 }
-const geoNeve = new THREE.BufferGeometry();
-geoNeve.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-scene.add(new THREE.Points(geoNeve, new THREE.PointsMaterial({
-  size: 0.14, map: brilho("rgba(255,255,255,1)"), transparent: true, depthWrite: false })));
-
-// Rodar com o dedo
-let rotY = 0, arrastar = false, ultimoX = 0;
-canvas.addEventListener("pointerdown", e => { arrastar = true; ultimoX = e.clientX; });
-addEventListener("pointerup", () => arrastar = false);
-addEventListener("pointermove", e => { if (arrastar) { rotY += (e.clientX - ultimoX) * 0.01; ultimoX = e.clientX; } });
+function texLetra(ch, cor, ouro) {
+  const k = ch + cor; if (cacheTex[k]) return cacheTex[k];
+  const c = document.createElement("canvas"), x = c.getContext("2d"); x.font = FONTE;
+  const adv = x.measureText(ch).width; c.width = Math.ceil(adv) + 2 * PAD; c.height = 150;
+  x.font = FONTE; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 12;
+  x.strokeStyle = "rgba(5,10,15,.9)"; x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 14;
+  x.strokeText(ch, c.width / 2, 78); x.shadowBlur = 0; x.fillStyle = cor; x.fillText(ch, c.width / 2, 78);
+  const bc = ouro ? "#ff4d63" : "#5afbe1";
+  return cacheTex[k] = { solid: new THREE.CanvasTexture(c), binA: binTex(ch, c.width, bc), binB: binTex(ch, c.width, bc), w: c.width, adv };
+}
+function criarLetras() {
+  const m = document.createElement("canvas").getContext("2d"); m.font = FONTE; espacoPx = m.measureText(" ").width;
+  let ordem = 0;
+  CONFIG.mensagem.split(" ").forEach(pal => {
+    const ouro = DOURADAS.includes(pal.replace(/[.,]/g, "")), cor = ouro ? "#ff4d63" : "#ffffff", w = { letras: [], wpx: 0 }; let dx = 0;
+    [...pal].forEach(ch => {
+      const t = texLetra(ch, cor, ouro), sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: DIG[Math.random() < 0.5 ? 0 : 1], transparent: true, depthWrite: false, opacity: 0 }));
+      sp.visible = false; mundo.add(sp);
+      const lt = { sp, t, w: t.w, dx: dx + t.adv / 2, ordem: ordem++, alvo: new THREE.Vector3(), ini: new THREE.Vector3(), ctl: new THREE.Vector3(),
+        sc: new THREE.Vector2(), spin: (Math.random() - 0.5) * 3, saiu: false, estado: 0, tp: 0 };
+      letras.push(lt); w.letras.push(lt); dx += t.adv;
+    });
+    w.wpx = dx; palavras.push(w);
+  });
+  dispor();
+}
+function quebrar(k, maxW) {
+  const linhas = [[]]; let w = 0;
+  palavras.forEach((p, i) => { const pw = p.wpx * k, cur = linhas[linhas.length - 1];
+    if (cur.length && w + espacoPx * k + pw > maxW) { linhas.push([]); w = 0; } else if (cur.length) w += espacoPx * k;
+    linhas[linhas.length - 1].push(i); w += pw; });
+  return linhas;
+}
+function dispor() {                                // texto no ar, por cima da árvore, a 4 m de nós
+  if (!palavras.length) return;
+  const d = 4, vh = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), maxW = 2 * d * vh * camera.aspect * 0.9;
+  const base = d * Math.tan(THREE.MathUtils.degToRad(17)), topo = d * vh * 0.9, zona = Math.max(topo - base, 0.4);
+  let hw = 0.5;
+  for (; hw > 0.12; hw -= 0.02) if (quebrar(hw / 150, maxW).length * hw * 0.68 <= zona) break;
+  const k = hw / 150, linhas = quebrar(k, maxW), lh = hw * 0.68, yc = base + zona / 2;
+  linhas.forEach((ln, li) => {
+    let x = -(ln.reduce((s, i) => s + palavras[i].wpx * k, 0) + (ln.length - 1) * espacoPx * k) / 2;
+    ln.forEach(i => { const p = palavras[i];
+      p.letras.forEach(lt => { lt.sc.set(lt.w * k, hw); lt.alvo.set(x + lt.dx * k, yc + (linhas.length - 1) / 2 * lh - li * lh, -d); });
+      x += (p.wpx + espacoPx) * k; });
+  });
+  centroTexto.set(0, yc, -d);
+}
+Promise.race([document.fonts ? document.fonts.load("italic 700 92px Fraunces") : Promise.resolve(), new Promise(r => setTimeout(r, 1500))])
+  .catch(() => {}).then(criarLetras);
 
 function ajustar() {
   renderer.setSize(innerWidth, innerHeight, false);
-  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  camera.fov = innerHeight > innerWidth ? 63 : 50;            // aproxima o campo de visão da câmara real
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); dispor();
 }
 addEventListener("resize", ajustar); ajustar();
 
-const relogio = new THREE.Clock();
-function animar() {
-  requestAnimationFrame(animar);
-  const dt = relogio.getDelta(), t = relogio.elapsedTime;
-  if (!arrastar) rotY += dt * 0.3;
-  arvore.rotation.y = rotY;
-  estrela.rotation.y = Math.sin(t * 0.8) * 0.6;
-  halo.material.opacity = 0.75 + 0.25 * Math.sin(t * 2.2);
-  luzes.forEach(l => l.scale.setScalar(1 + 0.45 * Math.sin(t * 3 + l.userData.fase)));
-  for (let i = 0; i < N; i++) {
-    pos[i * 3 + 1] -= vel[i] * dt; pos[i * 3] += Math.sin(t + i) * 0.003;
-    if (pos[i * 3 + 1] < -4) pos[i * 3 + 1] = 4;
-  }
-  geoNeve.attributes.position.needsUpdate = true;
-  renderer.render(scene, camera);
+/* ---------- Orientação do telemóvel (iOS e Android) ---------- */
+const eul = new THREE.Euler(), qA = new THREE.Quaternion(), qB = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+const qDev = new THREE.Quaternion(); let temOrient = false, yaw = 0, pitch = 0;
+let estadoMov = "a aguardar", fonteMov = "", camOk = false, ancorado = false;
+function lerOrient(e) {
+  if (e.alpha == null || e.beta == null) return;
+  if (fonteMov && e.type !== fonteMov) return; fonteMov = e.type;
+  const rad = THREE.MathUtils.degToRad, ang = rad((screen.orientation && screen.orientation.angle) || window.orientation || 0);
+  eul.set(rad(e.beta), rad(e.alpha), -rad(e.gamma || 0), "YXZ"); qDev.setFromEuler(eul);
+  qDev.multiply(qB); qDev.multiply(qA.setFromAxisAngle(new THREE.Vector3(0, 0, 1), -ang)); temOrient = true;
 }
-animar();
-
-/* ================= Câmara, áudio e mensagem ================= */
-const voz = $("voz"), botaoSom = $("som");
-let mudo = false;
-
-function mostrarMensagem() { $("msg").classList.add("ver"); Musica.volume(CONFIG.volumeMusica); }
-
-async function ligarCamara() {
+function pedirMovimento() {                      // no iOS tem de ser chamado diretamente num toque
   try {
-    const fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-    $("cam").srcObject = fluxo; await $("cam").play();
-    document.body.classList.add("com-camara");
-  } catch (e) { console.warn("Sem câmara, a usar o fundo de Natal:", e); }
+    const DO = window.DeviceOrientationEvent;
+    if (DO && typeof DO.requestPermission === "function") {
+      return DO.requestPermission().then(r => { if (r === "granted") addEventListener("deviceorientation", lerOrient, true); else estadoMov = "recusado"; })
+        .catch(() => { estadoMov = "recusado"; });
+    }
+    addEventListener("deviceorientation", lerOrient, true);
+  } catch (e) {}
+  return Promise.resolve();
 }
+function sensorGenerico() {                      // alternativa para o Chrome em Android
+  try {
+    if (!("RelativeOrientationSensor" in window)) return;
+    const sn = new RelativeOrientationSensor({ frequency: 60, referenceFrame: "screen" }), q = new THREE.Quaternion();
+    sn.addEventListener("reading", () => { if (fonteMov && fonteMov !== "sensor") return; fonteMov = "sensor";
+      q.fromArray(sn.quaternion); qDev.copy(qB).multiply(q); temOrient = true; });
+    sn.addEventListener("error", () => {}); sn.start();
+  } catch (e) {}
+}
+function ancorar() {                              // a árvore fica à frente do ponto para onde se apontava ao começar
+  if (temOrient) { eul.setFromQuaternion(qDev, "YXZ"); eul.z = 0; mundo.quaternion.setFromEuler(eul); }
+  ancorado = temOrient; mundo.updateMatrixWorld(true);
+}
+let arrastar = false, ux = 0, uy = 0;              // sem giroscópio (computador): arrastar para olhar à volta
+canvas.addEventListener("pointerdown", e => { arrastar = true; ux = e.clientX; uy = e.clientY; });
+addEventListener("pointerup", () => arrastar = false);
+addEventListener("pointermove", e => { if (arrastar && !temOrient) { yaw += (e.clientX - ux) * 0.005; pitch = Math.max(-1.2, Math.min(1.2, pitch + (e.clientY - uy) * 0.005)); ux = e.clientX; uy = e.clientY; } });
 
-$("abrir").addEventListener("click", async () => {
-  $("abrir").disabled = true;
-  Musica.vol = CONFIG.volumeMusica;
-  Musica.iniciar();                 // arranca já no toque (exigido pelo browser)
-  await ligarCamara();
-  $("inicio").classList.add("fora");
-  botaoSom.style.display = "block";
-  setTimeout(() => $("titulo").classList.add("ver"), 400);
-
-  let mostrada = false;
-  const fim = () => { if (!mostrada) { mostrada = true; mostrarMensagem(); } };
-  setTimeout(() => {
-    Musica.volume(CONFIG.volumeMusicaComVoz);
-    voz.play().catch(fim);
-    voz.addEventListener("ended", fim);
-    voz.addEventListener("error", () => setTimeout(fim, CONFIG.segundosSemVoz * 1000));
-  }, 2500);
-  setTimeout(fim, (CONFIG.segundosSemVoz + 40) * 1000);   // rede de segurança
+/* ---------- Começar: câmara, movimento, música ---------- */
+const relogio = new THREE.Clock(), voz = $("voz"), botaoSom = $("som");
+let comecou = false, iniciou = false, tIni = 0, mudo = false;
+function silencio() {                              // iOS: faz o som tocar mesmo com o botão de silêncio ligado
+  try {
+    const sr = 8000, n = sr / 2, b = new DataView(new ArrayBuffer(44 + n)), e = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+    e(0, "RIFF"); b.setUint32(4, 36 + n, true); e(8, "WAVEfmt "); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true);
+    b.setUint32(24, sr, true); b.setUint32(28, sr, true); b.setUint16(32, 1, true); b.setUint16(34, 8, true); e(36, "data"); b.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) b.setUint8(44 + i, 128);
+    const a = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" }))); a.loop = true; a.play().catch(() => {});
+  } catch (e) {}
+}
+let camErro = "";
+async function ligarCamara() {
+  camErro = "";
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { camErro = "sem-suporte"; return; }
+  let f = null;
+  try { f = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false }); }
+  catch (e) {
+    camErro = (e && e.name) || "erro";
+    if (camErro === "OverconstrainedError" || camErro === "NotFoundError") {      // tenta com qualquer câmara
+      try { f = await navigator.mediaDevices.getUserMedia({ video: true, audio: false }); camErro = ""; } catch (e2) { camErro = (e2 && e2.name) || camErro; }
+    }
+  }
+  if (!f) return;
+  const v = $("cam"); v.setAttribute("playsinline", ""); v.muted = true; v.srcObject = f;
+  document.body.classList.add("com-camara"); camOk = true;
+  v.play().catch(() => addEventListener("pointerdown", () => v.play().catch(() => {}), { once: true }));   // modo de poupança de energia
+}
+function textoCamara() {
+  if (ambienteMau) return "A câmara e o movimento só funcionam no Safari ou no Chrome, a partir do endereço https do cartão. Abra-o lá.";
+  if (camErro === "NotAllowedError" || camErro === "PermissionDeniedError" || camErro === "SecurityError")
+    return ehIOS ? "Câmara bloqueada: toque em aA › Definições do site › Câmara › Permitir e depois em «Ativar a câmara»."
+                 : "Câmara bloqueada: toque no ícone junto ao endereço › Permissões › Câmara › Permitir e depois em «Ativar a câmara».";
+  if (camErro === "NotFoundError") return "Este dispositivo não tem câmara.";
+  if (camErro === "NotReadableError") return "A câmara está a ser usada por outra app. Feche-a e toque em «Ativar a câmara».";
+  if (camErro === "sem-suporte") return "Este browser não dá acesso à câmara. Abra no Safari ou no Chrome.";
+  return "Não foi possível abrir a câmara (" + camErro + ").";
+}
+function mostrarEstado() {
+  const e = $("estado");
+  e.textContent = "Câmara: " + (camOk ? "ligada" : "sem acesso (" + camErro + ")") + " · Movimento: " + (temOrient ? "ativo (" + fonteMov + ")" : estadoMov);
+  e.classList.add("ver"); clearTimeout(mostrarEstado.t); mostrarEstado.t = setTimeout(() => e.classList.remove("ver"), camOk ? 12000 : 40000);
+  $("tentar").classList.toggle("ver", !camOk && !ambienteMau);
+}
+$("tentar").addEventListener("click", async () => {          // novo pedido, feito diretamente num toque
+  $("tentar").disabled = true; await ligarCamara(); $("tentar").disabled = false; mostrarEstado();
+  const d = $("dica"); if (camOk) d.classList.add("fora"); else { d.textContent = textoCamara(); d.classList.remove("fora"); }
 });
-
+$("comecar").addEventListener("click", () => {
+  if (comecou) return; comecou = true; $("comecar").disabled = true;
+  silencio();
+  Musica.vol = CONFIG.volumeMusica; Musica.iniciar();          // tudo isto tem de acontecer dentro do toque
+  voz.muted = true; voz.play().then(() => { voz.pause(); voz.currentTime = 0; voz.muted = mudo; }).catch(() => { voz.muted = mudo; });
+  const mov = pedirMovimento();                                // no iOS, primeiro o pedido de movimento...
+  const cam = mov.then(() => ligarCamara());                   // ...e só depois o da câmara (o iOS não mostra dois pedidos ao mesmo tempo)
+  $("inicio").classList.add("fora"); botaoSom.style.display = "block";
+  cam.then(async () => {
+    if (!temOrient) await new Promise(r => setTimeout(r, 600));
+    if (!temOrient) { addEventListener("deviceorientationabsolute", lerOrient, true); sensorGenerico(); await new Promise(r => setTimeout(r, 900)); }
+    if (!temOrient && estadoMov === "a aguardar") estadoMov = "sem sensor";
+    ancorar(); tIni = relogio.elapsedTime; iniciou = true;
+    const d = $("dica"), avisos = [];
+    if (ambienteMau) avisos.push(textoCamara());
+    else {
+      if (!camOk) avisos.push(textoCamara());
+      if (!temOrient) avisos.push(estadoMov === "recusado" ? "Movimento recusado: feche o Safari e abra de novo." : "Sem sensor: arraste o dedo para olhar à volta.");
+    }
+    d.textContent = avisos.length ? avisos.join(" ") : "Mova o telemóvel à sua volta";
+    d.style.top = "auto"; d.style.bottom = "28px"; d.classList.remove("fora"); setTimeout(() => d.classList.add("fora"), avisos.length ? 25000 : 8000);
+    mostrarEstado();
+    const normal = () => Musica.volume(CONFIG.volumeMusica);
+    setTimeout(() => { Musica.volume(CONFIG.volumeMusicaComVoz); voz.play().catch(normal);
+      voz.addEventListener("ended", normal); voz.addEventListener("error", normal); }, 5800);
+  });
+});
 botaoSom.addEventListener("click", () => {
   mudo = !mudo; Musica.silenciar(mudo); voz.muted = mudo;
   botaoSom.innerHTML = mudo ? "&#128263;" : "&#128266;";
 });
+
+/* ---------- Animação ---------- */
+const tmp = new THREE.Vector3();
+let flash = 0, rebentou = false, estrelaAcesa = false;
+function animar() {
+  requestAnimationFrame(animar);
+  const dt = Math.min(relogio.getDelta(), 0.05), t = relogio.elapsedTime, ta = iniciou ? t - tIni : -1;
+  if (iniciou && temOrient && !ancorado) ancorar();
+  if (temOrient) camera.quaternion.copy(qDev); else camera.quaternion.setFromEuler(eul.set(pitch, yaw, 0, "YXZ"));
+
+  const grow = ease(lim((ta - 0.9) / 3.6));
+  arvore.rotation.y = t * 0.3;
+  atualizarArvore(t, dt, ta, ta < 0 ? 0 : grow);
+  if (logoSp) { logoSp.scale.setScalar(1.05 * Math.max(back(lim((ta - 0.1) / 1.0)), 0.001)); logoSp.material.opacity = lim(ta / 0.6); }
+  haloLogo.material.opacity = lim(ta / 0.8) * (0.45 + 0.2 * Math.sin(t * 2.4));
+  aneis.forEach((a, i) => { const f = ((t * 0.35 + i * 0.5) % 1); a.scale.setScalar(0.6 + f * 1.6); a.material.opacity = lim(ta / 0.8) * (1 - f) * 0.55; });
+  if (ta > 0.1 && !rebentou) { rebentou = true; emL(tmp.set(0, -1.5, -5.2), 140, 2.2, 1, 2); }
+  matNeve.opacity = lim((ta - 0.8) / 2.5); grade.material.opacity = lim(ta / 1.5);
+
+  // a estrela acende-se quando a árvore fica completa
+  const se = lim((ta - 5.0) / 0.6);
+  estrela.scale.setScalar(Math.max(back(se), 0.001)); estrela.rotation.y = t * 1.2; halo.material.opacity = se * (0.75 + 0.25 * Math.sin(t * 2.2));
+  if (ta > 5.0 && !estrelaAcesa) { estrelaAcesa = true; emL(estrelaLocal, 160, 2.4, 0.6, 2); }
+
+  // mensagem: bit → palavra feita de 0 e 1 → texto
+  letras.forEach((lt, i) => {
+    const pr = lim((ta - (T0 + lt.ordem * SPL)) / VOO);
+    if (pr <= 0) return;
+    if (!lt.saiu) {
+      lt.saiu = true; lt.ini.copy(estrelaLocal).add(tmp.set((Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 0.3, 0));
+      lt.ctl.set((lt.ini.x + lt.alvo.x) / 2 + (Math.random() - 0.5) * 1.2, Math.max(lt.ini.y, lt.alvo.y) + 0.6 + Math.random() * 0.4, -3.2);
+      lt.sp.visible = true;
+    }
+    if (pr < 1) {
+      const e2 = 1 - Math.pow(1 - pr, 3), u = 1 - e2, f = 0.3 + 0.7 * e2;
+      lt.sp.position.set(u * u * lt.ini.x + 2 * u * e2 * lt.ctl.x + e2 * e2 * lt.alvo.x,
+                         u * u * lt.ini.y + 2 * u * e2 * lt.ctl.y + e2 * e2 * lt.alvo.y,
+                         u * u * lt.ini.z + 2 * u * e2 * lt.ctl.z + e2 * e2 * lt.alvo.z);
+      lt.sp.scale.set(lt.sc.y * 0.67 * f, lt.sc.y * f, 1);
+      if (Math.random() < 0.2) lt.sp.material.map = DIG[Math.random() < 0.5 ? 0 : 1];
+      lt.sp.material.opacity = lim(pr * 5); lt.sp.material.rotation = (1 - e2) * lt.spin;
+      emL(lt.sp.position, 1, 0.1, 0, 0.6);
+    } else {
+      if (lt.estado === 0) { lt.estado = 1; lt.tp = ta; lt.sp.material.rotation = 0; emL(lt.sp.position, 4, 0.6, 0.2, 0.7); }
+      if (lt.estado === 1 && ta - lt.tp > 1.0) { lt.estado = 2; lt.tp = ta; lt.sp.material.map = lt.t.solid; emL(lt.sp.position, 3, 0.5, 0.2, 0.7); }
+      if (lt.estado === 1) lt.sp.material.map = (Math.floor(t * 8) + i) % 2 ? lt.t.binA : lt.t.binB;
+      const pop = 1 + 0.35 * Math.max(0, 1 - (ta - lt.tp) / 0.3);
+      lt.sp.position.set(lt.alvo.x, lt.alvo.y + Math.sin(t * 1.4 + i * 0.3) * 0.012, lt.alvo.z);
+      lt.sp.scale.set(lt.sc.x * pop, lt.sc.y * pop, 1); lt.sp.material.opacity = 1;
+    }
+  });
+  if (letras.length && !finalFeito && ta > T0 + (letras.length - 1) * SPL + VOO + 1.0) { finalFeito = true; emL(centroTexto, 160, 2.6, 0.5, 2); emL(estrelaLocal, 80, 2, 0.6, 2); }
+
+  // neve à volta de quem olha, e faíscas
+  for (let i = 0; i < N; i++) { pos[i * 3 + 1] -= vel[i] * dt; pos[i * 3] += Math.sin(t + i) * 0.003; if (pos[i * 3 + 1] < -4) pos[i * 3 + 1] = 4; }
+  geoNeve.attributes.position.needsUpdate = true;
+  for (let i = 0; i < MP; i++) {
+    if (pl[i] > 0) { pl[i] -= dt; pp[i * 3] += pv[i * 3] * dt; pp[i * 3 + 1] += pv[i * 3 + 1] * dt; pp[i * 3 + 2] += pv[i * 3 + 2] * dt;
+      pv[i * 3 + 1] -= 0.3 * dt; const f = Math.max(pl[i], 0) / pm[i]; pc[i * 3] = 0.55 * f; pc[i * 3 + 1] = f; pc[i * 3 + 2] = 0.9 * f;
+    } else { pc[i * 3] = pc[i * 3 + 1] = pc[i * 3 + 2] = 0; }
+  }
+  geoP.attributes.position.needsUpdate = true; geoP.attributes.color.needsUpdate = true;
+  renderer.render(scene, camera);
+}
+animar();
 </script>
 </body>
 </html>
