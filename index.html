@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
 <style>
-  :root { --noite: #0a0f18; --ouro: #5afbe1; --neve: #ffffff; }
+  :root { --noite: #0a0f18; --ouro: #f4d98a; --neve: #ffffff; }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; overflow: hidden; background: var(--noite); color: var(--neve);
     font-family: "Fraunces", Georgia, serif; }
@@ -30,8 +30,8 @@
     z-index: 6; background: rgba(10, 15, 24, .82); color: var(--ouro); border: 2px solid var(--ouro); border-radius: 999px;
     padding: 14px 26px; font-size: 1.05rem; font-weight: 700; animation: pulsa 1.9s ease-in-out infinite; transition: opacity .5s; }
   #dica.fora { opacity: 0; pointer-events: none; animation: none; }
-  @keyframes pulsa { 0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(90,251,225,.5); }
-    50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 18px 6px rgba(90,251,225,.35); } }
+  @keyframes pulsa { 0%, 100% { transform: translateX(-50%) scale(1); box-shadow: 0 0 0 0 rgba(244,217,138,.5); }
+    50% { transform: translateX(-50%) scale(1.05); box-shadow: 0 0 18px 6px rgba(244,217,138,.35); } }
   #msg small { display: block; margin-top: 10px; font-style: normal; color: var(--ouro); font-weight: 700; }
   .ver { opacity: 1 !important; transform: none !important; }
   #som { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 10px; z-index: 6; width: 44px; height: 44px;
@@ -55,6 +55,14 @@
   #tentar.ver { display: block; }
   #dica { animation: none; border-radius: 16px; font-size: .92rem; padding: 10px 16px; max-width: 86vw; }
   #tentar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 190px); }
+  #fim { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); z-index: 8; width: min(92vw, 420px);
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: rgba(10, 15, 24, .8);
+    opacity: 0; pointer-events: none; transition: opacity 1s; }
+  #fim.ver { opacity: 1; pointer-events: auto; }
+  #fim div { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
+  #fim strong { color: var(--ouro); font-size: 1.15rem; } #fim span { color: #fff; font-size: .85rem; }
+  #repetir { background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 10px 16px; font-size: .9rem; font-weight: 700; }
+  #repetir:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 </style>
 </head>
 <body>
@@ -72,6 +80,7 @@
 </div>
 <div id="dica" class="fora"></div>
 <div id="estado"></div>
+<div id="fim"><div><strong>Boas Festas!</strong><span>Clube CTE de Informática</span></div><button id="repetir">Ver outra vez</button></div>
 <button id="tentar">Ativar a câmara</button>
 
 <audio id="voz" src="audio/mensagem.mp3" preload="auto"></audio>
@@ -216,7 +225,7 @@ function digBranco(ch) {
 function digitoTex(ch) {
   const c = document.createElement("canvas"); c.width = 100; c.height = 150; const x = c.getContext("2d");
   x.font = '700 110px "Courier New", monospace'; x.textAlign = "center"; x.textBaseline = "middle";
-  x.shadowColor = "#5afbe1"; x.shadowBlur = 22; x.fillStyle = "#5afbe1"; x.fillText(ch, 50, 80); x.fillText(ch, 50, 80);
+  x.shadowColor = "#f4d98a"; x.shadowBlur = 22; x.fillStyle = "#f4d98a"; x.fillText(ch, 50, 80); x.fillText(ch, 50, 80);
   return new THREE.CanvasTexture(c);
 }
 const DIG = [digitoTex("0"), digitoTex("1")];
@@ -237,7 +246,7 @@ function pontos(n, tam, tex) {
 const zeros = pontos(NZ, 0.17, digBranco("0")), uns = pontos(NP - NZ, 0.17, digBranco("1"));
 const glow = brilho("rgba(255,255,255,1)");
 const luzes = pontos(NL, 0.15, glow), bolas = pontos(NO, 0.24, glow);
-const luzesInfo = [], bolasInfo = [], PAL = [[1, 0.2, 0.3], [1, 1, 1], [0.35, 1, 0.88], [1, 0.2, 0.3]];
+const luzesInfo = [], bolasInfo = [], PAL = [[1, 0.2, 0.3], [1, 1, 1], [0.96, 0.85, 0.54], [1, 0.2, 0.3]];
 for (let i = 0; i < NL; i++) {                                // fio de luzinhas em espiral
   const h = 0.04 + 0.9 * i / NL, a = h * 14 * Math.PI, r = raioH(h) * 1.04, P = luzes.geometry.attributes.position.array;
   P[i * 3] = Math.cos(a) * r; P[i * 3 + 1] = YB + h * TH; P[i * 3 + 2] = Math.sin(a) * r; luzesInfo.push(Math.random() * 6.28);
@@ -254,19 +263,19 @@ forma.closePath();
 const gEst = new THREE.ExtrudeGeometry(forma, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 2 }); gEst.translate(0, 0, -0.03);
 const estrela = new THREE.Mesh(gEst, new THREE.MeshBasicMaterial({ color: 0xffffff }));
 estrela.position.y = YB + TH + 0.12; estrela.scale.setScalar(0.001); arvore.add(estrela);
-const halo = sprite("rgba(200,255,246,0.9)", 0); halo.scale.set(1.6, 1.6, 1); halo.position.copy(estrela.position); arvore.add(halo);
+const halo = sprite("rgba(255,246,222,0.9)", 0); halo.scale.set(1.6, 1.6, 1); halo.position.copy(estrela.position); arvore.add(halo);
 const estrelaLocal = new THREE.Vector3(0, -2.0 + YB + TH + 0.12, -5.2);
 // anéis de luz no chão
 const aneis = [0, 1].map(() => { const m = new THREE.Mesh(new THREE.RingGeometry(1.2, 1.26, 64), new THREE.MeshBasicMaterial({
-  color: 0x5afbe1, transparent: true, blending: ADD, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }));
+  color: 0xf4d98a, transparent: true, blending: ADD, depthWrite: false, side: THREE.DoubleSide, opacity: 0 }));
   m.rotation.x = -Math.PI / 2; m.position.y = 0.02; arvore.add(m); return m; });
 // logotipo do CTE na base: a árvore cresce a partir dele
-const logoImg = new Image(); let logoSp = null, haloLogo = sprite("rgba(80,255,220,0.8)", 0);
+const logoImg = new Image(); let logoSp = null, haloLogo = sprite("rgba(244,217,138,0.8)", 0);
 haloLogo.scale.set(2.4, 2.4, 1); haloLogo.position.set(0, 0.5, -0.05); arvore.add(haloLogo);
 function fazerLogo() {
   if (logoSp || !logoImg.naturalWidth) return;
   const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
-  x.fillStyle = "rgba(5,10,15,.9)"; x.beginPath(); x.arc(128, 128, 122, 0, 7); x.fill(); x.strokeStyle = "#5afbe1"; x.lineWidth = 8; x.stroke();
+  x.fillStyle = "rgba(5,10,15,.9)"; x.beginPath(); x.arc(128, 128, 122, 0, 7); x.fill(); x.strokeStyle = "#f4d98a"; x.lineWidth = 8; x.stroke();
   const k = 176 / Math.max(logoImg.naturalWidth, logoImg.naturalHeight);
   x.drawImage(logoImg, 128 - logoImg.naturalWidth * k / 2, 128 - logoImg.naturalHeight * k / 2, logoImg.naturalWidth * k, logoImg.naturalHeight * k);
   logoSp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, opacity: 0 }));
@@ -294,7 +303,7 @@ function atualizarArvore(t, dt, ta, grow) {
     const r = raioH(p.h) * p.rf, z = i < NZ, P = z ? Pz : Pu, C = z ? Cz : Cu, k = (z ? i : i - NZ) * 3;
     P[k] = Math.cos(p.a) * r; P[k + 1] = YB + p.h * TH; P[k + 2] = Math.sin(p.a) * r;
     const vis = lim((grow - p.h) / 0.05), fr = grow < 1 && grow > p.h ? lim(1 - (grow - p.h) / 0.1) : 0, tw = (0.6 + 0.4 * Math.sin(t * 3 + p.f)) * vis;
-    C[k] = (0.35 + 0.65 * fr) * tw; C[k + 1] = tw; C[k + 2] = (0.88 + 0.12 * fr) * tw;
+    C[k] = tw; C[k + 1] = (0.86 + 0.14 * fr) * tw; C[k + 2] = (0.54 + 0.46 * fr) * tw;
   }
   const Cl = luzes.geometry.attributes.color.array, Cb = bolas.geometry.attributes.color.array;
   for (let i = 0; i < NL; i++) { const on = lim((ta - (3.4 + i / NL * 2.0)) / 0.4) * (0.55 + 0.45 * Math.sin(t * 2.2 + luzesInfo[i]));
@@ -308,7 +317,7 @@ function atualizarArvore(t, dt, ta, grow) {
 const gpos = [], gcol = [];
 for (let i = -7; i <= 7; i++) [[i, -7, i, 7], [-7, i, 7, i]].forEach(([x0, z0, x1, z1]) => {
   for (let k = 0; k < 14; k++) [k, k + 1].forEach(q => { const x = x0 + (x1 - x0) * q / 14, z = z0 + (z1 - z0) * q / 14, f = Math.max(0, 1 - Math.hypot(x, z) / 8.5);
-    gpos.push(x, -2, z); gcol.push(0.2 * f, 0.55 * f, 0.5 * f); });
+    gpos.push(x, -2, z); gcol.push(0.5 * f, 0.43 * f, 0.25 * f); });
 });
 const gGrade = new THREE.BufferGeometry();
 gGrade.setAttribute("position", new THREE.Float32BufferAttribute(gpos, 3)); gGrade.setAttribute("color", new THREE.Float32BufferAttribute(gcol, 3));
@@ -322,18 +331,19 @@ for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 14; pos[i * 3
 const geoNeve = new THREE.BufferGeometry(); geoNeve.setAttribute("position", new THREE.BufferAttribute(pos, 3));
 const matNeve = new THREE.PointsMaterial({ size: 0.12, map: brilho("rgba(255,255,255,1)"), transparent: true, depthWrite: false, opacity: 0 });
 const neve = new THREE.Points(geoNeve, matNeve); neve.frustumCulled = false; scene.add(neve);
-const MP = 1500, pp = new Float32Array(MP * 3), pc = new Float32Array(MP * 3), pv = new Float32Array(MP * 3), pl = new Float32Array(MP), pm = new Float32Array(MP).fill(1);
+const MP = 2200, pb = new Float32Array(2200 * 3), pp = new Float32Array(MP * 3), pc = new Float32Array(MP * 3), pv = new Float32Array(MP * 3), pl = new Float32Array(MP), pm = new Float32Array(MP).fill(1);
 let pidx = 0;
 const geoP = new THREE.BufferGeometry();
 geoP.setAttribute("position", new THREE.BufferAttribute(pp, 3)); geoP.setAttribute("color", new THREE.BufferAttribute(pc, 3));
-const faiscas = new THREE.Points(geoP, new THREE.PointsMaterial({ size: 0.1, map: brilho("rgba(200,255,246,1)"),
+const faiscas = new THREE.Points(geoP, new THREE.PointsMaterial({ size: 0.1, map: brilho("rgba(255,246,222,1)"),
   vertexColors: true, blending: ADD, transparent: true, depthWrite: false }));
 faiscas.frustumCulled = false; scene.add(faiscas);
-function emitir(o, n, v, sub, vida = 1.6) {
+const COR_OURO = [0.96, 0.85, 0.54], FOGOS = [[0.96, 0.85, 0.54], [1, 1, 1], [1, 0.3, 0.38]];
+function emitir(o, n, v, sub, vida = 1.6, cor = COR_OURO) {
   for (let k = 0; k < n; k++) { const i = (pidx++) % MP;
     pp[i * 3] = o.x + (Math.random() - 0.5) * 0.15; pp[i * 3 + 1] = o.y + (Math.random() - 0.5) * 0.15; pp[i * 3 + 2] = o.z + (Math.random() - 0.5) * 0.15;
     pv[i * 3] = (Math.random() - 0.5) * v; pv[i * 3 + 1] = (Math.random() - 0.3) * v + sub; pv[i * 3 + 2] = (Math.random() - 0.5) * v;
-    pl[i] = pm[i] = vida * (0.5 + Math.random()); }
+    pl[i] = pm[i] = vida * (0.5 + Math.random()); pb[i * 3] = cor[0]; pb[i * 3 + 1] = cor[1]; pb[i * 3 + 2] = cor[2]; }
 }
 const tmpW = new THREE.Vector3();
 const emL = (v, ...a) => { tmpW.copy(v); mundo.localToWorld(tmpW); emitir(tmpW, ...a); };   // posição local do "mundo" -> mundo real
@@ -361,7 +371,7 @@ function texLetra(ch, cor, ouro) {
   x.font = FONTE; x.textAlign = "center"; x.textBaseline = "middle"; x.lineJoin = "round"; x.lineWidth = 12;
   x.strokeStyle = "rgba(5,10,15,.9)"; x.shadowColor = "rgba(0,0,0,.6)"; x.shadowBlur = 14;
   x.strokeText(ch, c.width / 2, 78); x.shadowBlur = 0; x.fillStyle = cor; x.fillText(ch, c.width / 2, 78);
-  const bc = ouro ? "#ff4d63" : "#5afbe1";
+  const bc = ouro ? "#ff4d63" : "#f4d98a";
   return cacheTex[k] = { solid: new THREE.CanvasTexture(c), binA: binTex(ch, c.width, bc), binB: binTex(ch, c.width, bc), w: c.width, adv };
 }
 function criarLetras() {
@@ -533,9 +543,16 @@ botaoSom.addEventListener("click", () => {
   botaoSom.innerHTML = mudo ? "&#128263;" : "&#128266;";
 });
 
+$("repetir").addEventListener("click", () => {                  // ver outra vez, a partir de onde se está a olhar
+  $("fim").classList.remove("ver"); fimMostrado = false; fogos = 0; finalFeito = false; rebentou = false; estrelaAcesa = false;
+  letras.forEach(lt => { lt.saiu = false; lt.estado = 0; lt.sp.visible = false; lt.sp.material.opacity = 0; lt.sp.material.map = DIG[Math.random() < 0.5 ? 0 : 1]; });
+  ancorar(); tIni = relogio.elapsedTime;
+  setTimeout(() => { Musica.volume(CONFIG.volumeMusicaComVoz); voz.currentTime = 0; voz.play().catch(() => Musica.volume(CONFIG.volumeMusica)); }, 5800);
+});
+
 /* ---------- Animação ---------- */
 const tmp = new THREE.Vector3();
-let flash = 0, rebentou = false, estrelaAcesa = false;
+let flash = 0, rebentou = false, estrelaAcesa = false, tFinal = 0, fogos = 0, fimMostrado = false;
 function animar() {
   requestAnimationFrame(animar);
   const dt = Math.min(relogio.getDelta(), 0.05), t = relogio.elapsedTime, ta = iniciou ? t - tIni : -1;
@@ -583,14 +600,19 @@ function animar() {
       lt.sp.scale.set(lt.sc.x * pop, lt.sc.y * pop, 1); lt.sp.material.opacity = 1;
     }
   });
-  if (letras.length && !finalFeito && ta > T0 + (letras.length - 1) * SPL + VOO + 1.0) { finalFeito = true; emL(centroTexto, 160, 2.6, 0.5, 2); emL(estrelaLocal, 80, 2, 0.6, 2); }
+  if (letras.length && !finalFeito && ta > T0 + (letras.length - 1) * SPL + VOO + 1.0) { finalFeito = true; tFinal = ta; emL(centroTexto, 160, 2.6, 0.5, 2); emL(estrelaLocal, 80, 2, 0.6, 2); }
+  if (finalFeito) {                                          // fecho: fogo de artifício e cartão de despedida
+    const tf = ta - tFinal;
+    while (fogos < 9 && tf > fogos * 0.45) { emL(tmp.set((Math.random() - 0.5) * 5, 1.2 + Math.random() * 2.4, -6 - Math.random() * 2), 90, 3.6, 0.4, 1.8, FOGOS[fogos % 3]); fogos++; }
+    if (tf > 1.5 && !fimMostrado) { fimMostrado = true; $("fim").classList.add("ver"); $("dica").classList.add("fora"); }
+  }
 
   // neve à volta de quem olha, e faíscas
   for (let i = 0; i < N; i++) { pos[i * 3 + 1] -= vel[i] * dt; pos[i * 3] += Math.sin(t + i) * 0.003; if (pos[i * 3 + 1] < -4) pos[i * 3 + 1] = 4; }
   geoNeve.attributes.position.needsUpdate = true;
   for (let i = 0; i < MP; i++) {
     if (pl[i] > 0) { pl[i] -= dt; pp[i * 3] += pv[i * 3] * dt; pp[i * 3 + 1] += pv[i * 3 + 1] * dt; pp[i * 3 + 2] += pv[i * 3 + 2] * dt;
-      pv[i * 3 + 1] -= 0.3 * dt; const f = Math.max(pl[i], 0) / pm[i]; pc[i * 3] = 0.55 * f; pc[i * 3 + 1] = f; pc[i * 3 + 2] = 0.9 * f;
+      pv[i * 3 + 1] -= 0.3 * dt; const f = Math.max(pl[i], 0) / pm[i]; pc[i * 3] = pb[i * 3] * f; pc[i * 3 + 1] = pb[i * 3 + 1] * f; pc[i * 3 + 2] = pb[i * 3 + 2] * f;
     } else { pc[i * 3] = pc[i * 3 + 1] = pc[i * 3 + 2] = 0; }
   }
   geoP.attributes.position.needsUpdate = true; geoP.attributes.color.needsUpdate = true;
