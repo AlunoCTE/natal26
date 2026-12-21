@@ -55,17 +55,7 @@
   #tentar.ver { display: block; }
   #dica { animation: none; border-radius: 16px; font-size: .92rem; padding: 10px 16px; max-width: 86vw; }
   #tentar { top: auto; bottom: calc(env(safe-area-inset-bottom, 0px) + 190px); }
-  #fim { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); transform: translateX(-50%); z-index: 8; width: min(92vw, 420px);
-    display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 18px; background: rgba(10, 15, 24, .8);
-    opacity: 0; pointer-events: none; transition: opacity 1s; }
-  #fim.ver { opacity: 1; pointer-events: auto; }
-  #fim div { flex: 1; display: flex; flex-direction: column; line-height: 1.25; }
-  #fim strong { color: var(--ouro); font-size: 1.15rem; } #fim span { color: #fff; font-size: .85rem; }
-  #repetir { background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 10px 16px; font-size: .9rem; font-weight: 700; }
-  #repetir:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
-  #fim .botoes { display: flex; flex-direction: column; gap: 8px; }
-  #terminar { background: transparent; color: var(--ouro); border: 2px solid var(--ouro); border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 700; }
-  #terminar:focus-visible, #fechar:focus-visible, #recomecar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #fechar:focus-visible, #recomecar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
   #fechar { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 62px; z-index: 6; width: 44px; height: 44px; border-radius: 50%;
     border: 0; background: rgba(10, 15, 24, .7); color: #fff; font-size: 1.1rem; display: none; }
   #adeus { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -99,7 +89,6 @@
   <p>Obrigado por abrir o nosso cartão.</p>
   <button id="recomecar">Ver outra vez</button>
 </div>
-<div id="fim"><div><strong>Boas Festas!</strong><span>Clube CTE de Informática</span></div><div class="botoes"><button id="repetir">Ver outra vez</button><button id="terminar">Terminar</button></div></div>
 <button id="tentar">Ativar a câmara</button>
 
 <audio id="voz" src="audio/mensagem.mp3" preload="auto"></audio>
@@ -563,29 +552,22 @@ botaoSom.addEventListener("click", () => {
   botaoSom.innerHTML = mudo ? "&#128263;" : "&#128266;";
 });
 
-$("repetir").addEventListener("click", () => {                  // ver outra vez, a partir de onde se está a olhar
-  $("fim").classList.remove("ver"); fimMostrado = false; fogos = 0; finalFeito = false; rebentou = false; estrelaAcesa = false;
-  letras.forEach(lt => { lt.saiu = false; lt.estado = 0; lt.sp.visible = false; lt.sp.material.opacity = 0; lt.sp.material.map = DIG[Math.random() < 0.5 ? 0 : 1]; });
-  ancorar(); tIni = relogio.elapsedTime;
-  setTimeout(() => { Musica.volume(CONFIG.volumeMusicaComVoz); voz.currentTime = 0; voz.play().catch(() => Musica.volume(CONFIG.volumeMusica)); }, 5800);
-});
-
 function terminar() {                                          // desliga câmara, música e voz, e mostra a despedida
   if (parado) return; parado = true;
   try { const v = $("cam"); if (v.srcObject) v.srcObject.getTracks().forEach(t => t.stop()); v.srcObject = null; } catch (e) {}
   document.body.classList.remove("com-camara");
   Musica.parado = true; try { voz.pause(); if (Musica.el) Musica.el.pause(); if (Musica.ctx) Musica.ctx.close(); } catch (e) {}
   canvas.style.display = "none";
-  ["fim", "dica", "estado", "tentar"].forEach(id => $(id).classList.remove("ver"));
+  ["dica", "estado", "tentar"].forEach(id => $(id).classList.remove("ver"));
   $("dica").classList.add("fora"); botaoSom.style.display = "none"; $("fechar").style.display = "none";
   $("adeus").classList.remove("fora");
 }
-$("terminar").addEventListener("click", terminar); $("fechar").addEventListener("click", terminar);
+$("fechar").addEventListener("click", terminar);
 $("recomecar").addEventListener("click", () => location.reload());
 
 /* ---------- Animação ---------- */
 const tmp = new THREE.Vector3();
-let flash = 0, rebentou = false, estrelaAcesa = false, tFinal = 0, fogos = 0, fimMostrado = false;
+let flash = 0, rebentou = false, estrelaAcesa = false, tFinal = 0, fogos = 0;
 function animar() {
   if (parado) return;
   requestAnimationFrame(animar);
@@ -635,10 +617,9 @@ function animar() {
     }
   });
   if (letras.length && !finalFeito && ta > T0 + (letras.length - 1) * SPL + VOO + 1.0) { finalFeito = true; tFinal = ta; emL(centroTexto, 160, 2.6, 0.5, 2); emL(estrelaLocal, 80, 2, 0.6, 2); }
-  if (finalFeito) {                                          // fecho: fogo de artifício e cartão de despedida
+  if (finalFeito) {                                          // fecho: fogo de artifício
     const tf = ta - tFinal;
     while (fogos < 9 && tf > fogos * 0.45) { emL(tmp.set((Math.random() - 0.5) * 5, 1.2 + Math.random() * 2.4, -6 - Math.random() * 2), 90, 3.6, 0.4, 1.8, FOGOS[fogos % 3]); fogos++; }
-    if (tf > 1.5 && !fimMostrado) { fimMostrado = true; $("fim").classList.add("ver"); $("dica").classList.add("fora"); }
   }
 
   // neve à volta de quem olha, e faíscas
