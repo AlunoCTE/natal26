@@ -325,17 +325,6 @@ function atualizarArvore(t, dt, ta, grow) {
   [zeros, uns, luzes, bolas].forEach(o => { o.geometry.attributes.position.needsUpdate = true; o.geometry.attributes.color.needsUpdate = true; });
 }
 
-/* ---------- Chão holográfico: quadrícula fixa no espaço ---------- */
-const gpos = [], gcol = [];
-for (let i = -7; i <= 7; i++) [[i, -7, i, 7], [-7, i, 7, i]].forEach(([x0, z0, x1, z1]) => {
-  for (let k = 0; k < 14; k++) [k, k + 1].forEach(q => { const x = x0 + (x1 - x0) * q / 14, z = z0 + (z1 - z0) * q / 14, f = Math.max(0, 1 - Math.hypot(x, z) / 8.5);
-    gpos.push(x, -2, z); gcol.push(0.5 * f, 0.43 * f, 0.25 * f); });
-});
-const gGrade = new THREE.BufferGeometry();
-gGrade.setAttribute("position", new THREE.Float32BufferAttribute(gpos, 3)); gGrade.setAttribute("color", new THREE.Float32BufferAttribute(gcol, 3));
-const grade = new THREE.LineSegments(gGrade, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, blending: ADD, depthWrite: false, opacity: 0 }));
-grade.frustumCulled = false; mundo.add(grade);
-
 /* ---------- Neve à nossa volta e faíscas ---------- */
 const N = 800, pos = new Float32Array(N * 3), vel = new Float32Array(N);
 for (let i = 0; i < N; i++) { pos[i * 3] = (Math.random() - 0.5) * 14; pos[i * 3 + 1] = (Math.random() - 0.5) * 8;
@@ -585,7 +574,7 @@ function animar() {
   haloLogo.material.opacity = lim(ta / 0.8) * (0.45 + 0.2 * Math.sin(t * 2.4));
   aneis.forEach((a, i) => { const f = ((t * 0.35 + i * 0.5) % 1); a.scale.setScalar(0.6 + f * 1.6); a.material.opacity = lim(ta / 0.8) * (1 - f) * 0.55; });
   if (ta > 0.1 && !rebentou) { rebentou = true; emL(tmp.set(0, -1.5, -5.2), 140, 2.2, 1, 2); }
-  matNeve.opacity = lim((ta - 0.8) / 2.5); grade.material.opacity = lim(ta / 1.5);
+  matNeve.opacity = lim((ta - 0.8) / 2.5);
 
   // a estrela acende-se quando a árvore fica completa
   const se = lim((ta - 5.0) / 0.6);
