@@ -63,6 +63,18 @@
   #fim strong { color: var(--ouro); font-size: 1.15rem; } #fim span { color: #fff; font-size: .85rem; }
   #repetir { background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 10px 16px; font-size: .9rem; font-weight: 700; }
   #repetir:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #fim .botoes { display: flex; flex-direction: column; gap: 8px; }
+  #terminar { background: transparent; color: var(--ouro); border: 2px solid var(--ouro); border-radius: 999px; padding: 8px 16px; font-size: .9rem; font-weight: 700; }
+  #terminar:focus-visible, #fechar:focus-visible, #recomecar:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+  #fechar { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 10px); right: 62px; z-index: 6; width: 44px; height: 44px; border-radius: 50%;
+    border: 0; background: rgba(10, 15, 24, .7); color: #fff; font-size: 1.1rem; display: none; }
+  #adeus { position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    padding: 24px; gap: 18px; background: radial-gradient(ellipse at 50% 30%, #1a1d24 0%, var(--noite) 75%); transition: opacity .6s; }
+  #adeus.fora { opacity: 0; pointer-events: none; }
+  #adeus h1 { font-size: clamp(2rem, 8vw, 3.2rem); margin: 0; font-weight: 700; color: var(--ouro); line-height: 1.1; }
+  #adeus p { margin: 0; max-width: 28ch; font-size: 1.1rem; line-height: 1.5; }
+  #logo-adeus { width: min(44vw, 180px); height: auto; }
+  #recomecar { background: var(--ouro); color: var(--noite); border: 0; border-radius: 999px; padding: 14px 30px; font-size: 1.05rem; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -80,7 +92,14 @@
 </div>
 <div id="dica" class="fora"></div>
 <div id="estado"></div>
-<div id="fim"><div><strong>Boas Festas!</strong><span>Clube CTE de Informática</span></div><button id="repetir">Ver outra vez</button></div>
+<button id="fechar" aria-label="Terminar o cartão">&#10005;</button>
+<div id="adeus" class="fora">
+  <img id="logo-adeus" alt="Logotipo do Clube CTE de Informática">
+  <h1>Boas Festas!</h1>
+  <p>Obrigado por abrir o nosso cartão.</p>
+  <button id="recomecar">Ver outra vez</button>
+</div>
+<div id="fim"><div><strong>Boas Festas!</strong><span>Clube CTE de Informática</span></div><div class="botoes"><button id="repetir">Ver outra vez</button><button id="terminar">Terminar</button></div></div>
 <button id="tentar">Ativar a câmara</button>
 
 <audio id="voz" src="audio/mensagem.mp3" preload="auto"></audio>
@@ -173,6 +192,7 @@ const Musica = {
     s.connect(hp); hp.connect(g); g.connect(this.bus); s.start(t); s.stop(t + 0.12);
   },
   agendar(t0) {
+    if (this.parado) return;
     const beat = 60 / this.BPM; let t = t0;
     this.MELODIA.split(" ").forEach(s => { const [n, d] = s.split(":"), dur = parseFloat(d) * beat;
       this.nota(this.freq(n), t, dur); t += dur; });
@@ -282,7 +302,7 @@ function fazerLogo() {
   logoSp.position.set(0, 0.5, 0); logoSp.scale.setScalar(0.001); arvore.add(logoSp);
 }
 logoImg.onload = fazerLogo; logoImg.src = LOGO_DATA; if (logoImg.complete) fazerLogo();
-$("logo-ini").src = LOGO_DATA;
+$("logo-ini").src = LOGO_DATA; $("logo-adeus").src = LOGO_DATA;
 const ehIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const semHttps = location.protocol !== "https:" && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 const emApp = /FBAN|FBAV|Instagram|GSA\/|Gmail|; wv\)|Line\//i.test(navigator.userAgent)
@@ -464,7 +484,7 @@ addEventListener("pointermove", e => { if (arrastar && !temOrient) { yaw += (e.c
 
 /* ---------- Começar: câmara, movimento, música ---------- */
 const relogio = new THREE.Clock(), voz = $("voz"), botaoSom = $("som");
-let comecou = false, iniciou = false, tIni = 0, mudo = false;
+let comecou = false, iniciou = false, tIni = 0, mudo = false, parado = false;
 function silencio() {                              // iOS: faz o som tocar mesmo com o botão de silêncio ligado
   try {
     const sr = 8000, n = sr / 2, b = new DataView(new ArrayBuffer(44 + n)), e = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
@@ -518,7 +538,7 @@ $("comecar").addEventListener("click", () => {
   voz.muted = true; voz.play().then(() => { voz.pause(); voz.currentTime = 0; voz.muted = mudo; }).catch(() => { voz.muted = mudo; });
   const mov = pedirMovimento();                                // no iOS, primeiro o pedido de movimento...
   const cam = mov.then(() => ligarCamara());                   // ...e só depois o da câmara (o iOS não mostra dois pedidos ao mesmo tempo)
-  $("inicio").classList.add("fora"); botaoSom.style.display = "block";
+  $("inicio").classList.add("fora"); botaoSom.style.display = "block"; $("fechar").style.display = "block";
   cam.then(async () => {
     if (!temOrient) await new Promise(r => setTimeout(r, 600));
     if (!temOrient) { addEventListener("deviceorientationabsolute", lerOrient, true); sensorGenerico(); await new Promise(r => setTimeout(r, 900)); }
@@ -550,10 +570,24 @@ $("repetir").addEventListener("click", () => {                  // ver outra vez
   setTimeout(() => { Musica.volume(CONFIG.volumeMusicaComVoz); voz.currentTime = 0; voz.play().catch(() => Musica.volume(CONFIG.volumeMusica)); }, 5800);
 });
 
+function terminar() {                                          // desliga câmara, música e voz, e mostra a despedida
+  if (parado) return; parado = true;
+  try { const v = $("cam"); if (v.srcObject) v.srcObject.getTracks().forEach(t => t.stop()); v.srcObject = null; } catch (e) {}
+  document.body.classList.remove("com-camara");
+  Musica.parado = true; try { voz.pause(); if (Musica.el) Musica.el.pause(); if (Musica.ctx) Musica.ctx.close(); } catch (e) {}
+  canvas.style.display = "none";
+  ["fim", "dica", "estado", "tentar"].forEach(id => $(id).classList.remove("ver"));
+  $("dica").classList.add("fora"); botaoSom.style.display = "none"; $("fechar").style.display = "none";
+  $("adeus").classList.remove("fora");
+}
+$("terminar").addEventListener("click", terminar); $("fechar").addEventListener("click", terminar);
+$("recomecar").addEventListener("click", () => location.reload());
+
 /* ---------- Animação ---------- */
 const tmp = new THREE.Vector3();
 let flash = 0, rebentou = false, estrelaAcesa = false, tFinal = 0, fogos = 0, fimMostrado = false;
 function animar() {
+  if (parado) return;
   requestAnimationFrame(animar);
   const dt = Math.min(relogio.getDelta(), 0.05), t = relogio.elapsedTime, ta = iniciou ? t - tIni : -1;
   if (iniciou && temOrient && !ancorado) ancorar();
